@@ -108,6 +108,8 @@ Analisa
 Analisar
 análise
 Analizers
+âncora
+âncoras
 andamento
 Andorrana
 Angolana
@@ -415,6 +417,7 @@ confirmadas
 confirmaram
 confirmou
 conflito
+conhecida
 conhecidas
 conmebol
 consegue
@@ -642,6 +645,7 @@ empatam
 Empate
 empatou
 emperorscup
+empurra
 encerrados
 encerrar
 encerrou
@@ -737,6 +741,7 @@ Europeu
 euroqualifying
 eventtype
 evitado
+evolução
 exatamente
 Exato
 Exatos
@@ -1285,6 +1290,7 @@ MUITOS
 Mulan
 Multiesportivos
 Multiplica
+múltiplo
 MÚLTIPLOS
 MUNDIAIS
 mundial
@@ -1475,6 +1481,7 @@ Polônia
 poluir
 ponteiro
 ponto
+pontos
 popula
 populado
 Populando
@@ -2000,6 +2007,7 @@ vinculada
 vinculado
 virá
 virar
+visibilidade
 Visitante
 visto
 visualização
