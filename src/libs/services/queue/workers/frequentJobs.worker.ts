@@ -20,7 +20,7 @@ export interface IEventBatchProcessor {
 }
 
 export interface IEarlyWinnerProcessor {
-  processEarlyWinnerGroup(key: string, betIds: number[]): Promise<number>;
+  processEarlyWinnerGroup(matchId: number, betIds: number[]): Promise<number>;
 }
 
 export interface IMatchLinkingProcessor {
@@ -51,10 +51,12 @@ export function createFrequentJobsWorker(services: {
         }
 
         case JOB_EARLY_WINNER_EVENT: {
-          const { key, betIds } = job.data as EarlyWinnerEventJobData;
-          logger.debug(`⚙️  early-winner | key=${key} | bets=${betIds.length}`);
+          const { matchId, betIds } = job.data as EarlyWinnerEventJobData;
+          logger.debug(
+            `⚙️  early-winner | matchId=${matchId} | bets=${betIds.length}`,
+          );
           return services.earlyWinnerProcessor.processEarlyWinnerGroup(
-            key,
+            matchId,
             betIds,
           );
         }

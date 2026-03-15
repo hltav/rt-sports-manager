@@ -22,7 +22,6 @@ import { EarlyWinnerEventsAnalyzerService } from './services/bet-settlement/orch
 import { CalculateARService } from './services/bet-settlement/settlement/calculate.service';
 import { ValidateEventService } from './services/bet-settlement/settlement/validateEvent.service';
 import { CanFinalizeBetService } from './services/bet-settlement/settlement/canFinalize.service';
-import { ResultsFrequentWorker } from './services/workers/resultsFrequent.worker';
 import { QueueModule } from './../../libs/services/queue/queue.module';
 
 @Global()
@@ -57,7 +56,6 @@ import { QueueModule } from './../../libs/services/queue/queue.module';
     CalculateARService,
     ValidateEventService,
     CanFinalizeBetService,
-    ResultsFrequentWorker,
   ],
   exports: [
     BetSettlementOrchestratorService,

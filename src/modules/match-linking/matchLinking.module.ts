@@ -5,7 +5,6 @@ import { MatchLinkingController } from './controllers/matchLinking.controller';
 import { MatchLinkingCron } from './jobs/matchLinking.cron';
 import { MatchLinkingService } from './services/matchLinking.service';
 import { QueueModule } from './../../libs/services/queue/queue.module';
-import { MatchLinkingWorker } from './workers/matchLinking.worker';
 import { PrismaModule } from './../../libs/database/prisma/prisma.module';
 
 @Module({
@@ -15,7 +14,7 @@ import { PrismaModule } from './../../libs/database/prisma/prisma.module';
     ApiSportsModule,
     forwardRef(() => QueueModule),
   ],
-  providers: [MatchLinkingService, MatchLinkingCron, MatchLinkingWorker],
+  providers: [MatchLinkingService, MatchLinkingCron],
   controllers: [MatchLinkingController],
   exports: [MatchLinkingService, MatchLinkingCron],
 })

@@ -5,9 +5,9 @@ export class EarlyWinnerProcessor implements IEarlyWinnerProcessor {
   constructor(private readonly service: EarlyWinnerUpdateService) {}
 
   async processEarlyWinnerGroup(
-    key: string,
+    matchId: number,
     betIds: number[],
   ): Promise<number> {
-    return this.service.processEarlyWinnerGroupByIds(key, betIds);
+    return this.service.processEarlyWinnerGroupByIds(matchId, betIds);
   }
 }

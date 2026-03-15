@@ -8,7 +8,7 @@ export const SettleEventJobDataSchema = z.object({
 export type SettleEventJobData = z.infer<typeof SettleEventJobDataSchema>;
 
 export const EarlyWinnerEventJobDataSchema = z.object({
-  key: z.string(),
+  matchId: z.number(),
   betIds: z.array(z.number()),
 });
 

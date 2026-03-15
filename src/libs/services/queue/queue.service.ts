@@ -86,19 +86,38 @@ export class QueueService {
     return { queued: jobs.length };
   }
 
+  // async enqueueEarlyWinnerBatch(
+  //   keyMap: Map<string, number[]>,
+  // ): Promise<{ queued: number }> {
+  //   const jobs = await frequentJobsQueue.addBulk(
+  //     Array.from(keyMap.entries()).map(([key, betIds]) => ({
+  //       name: JOB_EARLY_WINNER_EVENT,
+  //       data: { matchId, betIds } satisfies EarlyWinnerEventJobData,
+  //       opts: {
+  //         jobId: `ew-match-${matchId}`,
+  //         priority: 1,
+  //       },
+  //     })),
+  //   );
+  //   return { queued: jobs.length };
+  // }
+
   async enqueueEarlyWinnerBatch(
-    keyMap: Map<string, number[]>,
+    matchMap: Map<number, number[]>,
   ): Promise<{ queued: number }> {
     const jobs = await frequentJobsQueue.addBulk(
-      Array.from(keyMap.entries()).map(([key, betIds]) => ({
+      Array.from(matchMap.entries()).map(([matchId, betIds]) => ({
         name: JOB_EARLY_WINNER_EVENT,
-        data: { key, betIds } satisfies EarlyWinnerEventJobData,
+        data: { matchId, betIds } satisfies EarlyWinnerEventJobData,
         opts: {
-          jobId: `early-winner-${key}`,
+          jobId: `ew-match-${matchId}`,
           priority: 1,
+          removeOnComplete: true,
+          removeOnFail: true,
         },
       })),
     );
+
     return { queued: jobs.length };
   }
 
