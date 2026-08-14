@@ -1,9 +1,7 @@
 name: Deploy to VPS
 
 on:
-  push:
-    branches:
-      - master
+  workflow_dispatch:
  
 jobs:
   deploy:
@@ -65,41 +63,41 @@ jobs:
 
             # ===== BUILD E DEPLOY =====
             echo "🧹 Limpando instalação anterior..."
-            rm -rf node_modules 
-            find dist -mindepth 1 -maxdepth 1 ! -name 'libs' -exec rm -rf {} + || true
+            rm -rf node_modules
+            find apps/api/dist -mindepth 1 -maxdepth 1 ! -name 'libs' -exec rm -rf {} + || true
 
             echo "📦 Instalando dependências..."
-            npm ci --omit=dev  --prefer-offline --no-audit
+            npm ci --omit=dev --workspace apps/api --include-workspace-root --prefer-offline --no-audit
 
             echo "⚙️ Gerando Prisma Client..."
-            npx prisma generate
+            npx prisma generate --schema apps/api/prisma/schema.prisma
 
             echo "🔨 Buildando aplicação..."
-            npm run build
+            npm run build --workspace apps/api
 
             # Verificação rigorosa dos templates
             echo "📂 Verificando templates .hbs..."
-            mkdir -p dist/libs/services/mailer
+            mkdir -p apps/api/dist/libs/services/mailer
             
-            if [ ! -d "src/libs/services/mailer/templates" ]; then
+            if [ ! -d "apps/api/src/libs/services/mailer/templates" ]; then
               echo "❌ ERRO: Diretório de templates não encontrado em:"
-              echo "$APP_DIR/src/libs/services/mailer/templates"
+              echo "$APP_DIR/apps/api/src/libs/services/mailer/templates"
               echo "Conteúdo atual do diretório:"
-              ls -la src/libs/services/mailer/ || true
+              ls -la apps/api/src/libs/services/mailer/ || true
               exit 1
             fi
 
-            if [ -z "$(ls -A src/libs/services/mailer/templates/*.hbs 2>/dev/null)" ]; then
+            if [ -z "$(ls -A apps/api/src/libs/services/mailer/templates/*.hbs 2>/dev/null)" ]; then
               echo "❌ ERRO: Nenhum arquivo .hbs encontrado nos templates!"
               exit 1
             fi
 
-            cp -r src/libs/services/mailer/templates dist/libs/services/mailer/
-            echo "✅ Templates copiados: $(find dist/libs/services/mailer/templates -name '*.hbs' | wc -l) arquivos"
+            cp -r apps/api/src/libs/services/mailer/templates apps/api/dist/libs/services/mailer/
+            echo "✅ Templates copiados: $(find apps/api/dist/libs/services/mailer/templates -name '*.hbs' | wc -l) arquivos"
 
             echo "🚀 Iniciando aplicação..."
-            pm2 startOrReload ecosystem.config.js --env production || \
-              pm2 start dist/main.js --name "rtsmanager"
+            pm2 startOrReload apps/api/ecosystem.config.js --env production || \
+              pm2 start apps/api/dist/main.js --name "rtsmanager"
 
             pm2 save
             echo "✅ Deploy concluído com sucesso!"

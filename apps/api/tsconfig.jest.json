@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["jest", "node"]
+  },
+  "include": [
+    "src/**/*.jest.spec.ts",
+    "src/**/*.jest.test.ts",
+    "test/**/*.jest.spec.ts",
+    "test/**/*.jest.test.ts",
+    "src/**/*.d.ts"
+  ]
+}

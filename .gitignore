@@ -2,6 +2,12 @@
 /dist
 /node_modules
 /build
+apps/*/dist
+apps/*/node_modules
+apps/*/build
+packages/*/dist
+packages/*/node_modules
+packages/*/build
 
 # Logs
 logs
@@ -19,6 +25,8 @@ lerna-debug.log*
 /cert/
 /scripts/
 /coverage
+apps/*/coverage
+packages/*/coverage
 /.nyc_output
 .jest-cache
 .pem
