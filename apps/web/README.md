@@ -1,11 +1,11 @@
 # Web App
 
-Current RT Sports Manager landing page, kept as an independent Next.js
-workspace.
+Landing page atual do RT Sports Manager, mantida como workspace Next.js
+independente.
 
-## Commands
+## Comandos
 
-From the repository root:
+A partir da raiz do repositorio:
 
 ```bash
 npm run web:typecheck
@@ -13,5 +13,5 @@ npm run web:build
 npm run web:dev
 ```
 
-The administrative frontend from `rtsm_dashboard` has not been migrated into
-this workspace yet.
+O frontend administrativo de `rtsm_dashboard` ainda nao foi migrado para este
+workspace.
