@@ -4,6 +4,28 @@ O RT Sports Manager está sendo organizado como monorepo. O backend NestJS
 existente continua sendo a aplicação executável atual e agora vive em
 `apps/api`.
 
+## Objetivo
+
+O RT Sports Manager centraliza gestao de banca, eventos, resultados e
+integracoes esportivas para apoiar operacoes de apostas com dados auditaveis.
+Esta fundacao organiza o repositorio para que API, landing page, servicos
+futuros e pacotes compartilhados possam evoluir com fronteiras claras.
+
+## Requisitos
+
+- Node.js 22 ou versao compativel com o CI.
+- npm.
+- PostgreSQL e Redis para execucao completa da API em desenvolvimento.
+- Variaveis locais baseadas em `apps/api/.env.example`, sem versionar valores
+  sensiveis.
+
+## Instalacao
+
+```bash
+npm ci
+npm run api:prisma:generate
+```
+
 ## Estrutura
 
 ```text
@@ -95,3 +117,10 @@ existente em `rtsm_dashboard`, que nao foi migrado nesta etapa.
   limites do frontend e dos contratos.
 - Algumas questoes preexistentes de typecheck, lint e cobertura Jest continuam
   como baseline e nao foram corrigidas durante a migracao estrutural.
+
+## Documentacao
+
+- [Indice da documentacao](./docs/README.md)
+- [Arquitetura](./docs/ARCHITECTURE.md)
+- [Desenvolvimento](./docs/DEVELOPMENT.md)
+- [Contribuindo](./CONTRIBUTING.md)
