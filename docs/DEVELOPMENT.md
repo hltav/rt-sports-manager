@@ -47,6 +47,69 @@ locais seguros da API, use:
 PASSWORD_PEPPER=ci-test-pepper npm run api:vitest
 ```
 
+## Fluxo de Branches
+
+Politica obrigatoria:
+
+```text
+feature/fix/chore -> Pull Request -> develop
+develop -> validacao integrada
+develop -> Pull Request -> master
+master -> release controlada
+```
+
+Desenvolvimento comum:
+
+1. Atualizar `develop`.
+2. Criar branch a partir de `develop`.
+3. Implementar e validar.
+4. Fazer push somente da branch de trabalho.
+5. Abrir PR para `develop`.
+6. Aguardar CI.
+7. Fazer merge em `develop`.
+
+Release:
+
+1. Confirmar `develop` estavel.
+2. Abrir PR com origem `develop` e destino `master`.
+3. Executar CI completo.
+4. Fazer revisao manual.
+5. Fazer merge em `master`.
+6. Executar processo de release/deploy separadamente.
+
+Proibido:
+
+```text
+feature -> master
+fix -> master
+chore -> master
+hotfix -> master
+push direto -> develop
+push direto -> master
+force push -> develop
+force push -> master
+exclusao de develop
+exclusao de master
+```
+
+No plano atual do GitHub para este repositorio privado, exclusao, force push e
+merge indevido nao podem ser tecnicamente impedidos pelo GitHub. Esses riscos
+sao reduzidos por hook local, CI de validacao, auditoria de push, revisao manual
+e disciplina operacional. Nao declare `develop` ou `master` como protegidas pelo
+GitHub.
+
+O workflow `Release flow guard` falha PRs para `master` que nao tenham origem
+exatamente em `hltav/rt-sports-manager:develop`. Ele tambem audita pushes em
+`develop` e `master` usando os Pull Requests associados ao commit. Este job
+detecta uma violacao apos o push. Ele nao consegue impedir o push sem branch
+protection server-side.
+
+O hook `.husky/pre-push` bloqueia push local direto para
+`refs/heads/develop` e `refs/heads/master`, inclusive quando o ref local tem
+outro nome e o destino remoto e `HEAD:master` ou `HEAD:develop`. O hook nao
+bloqueia fetch, pull nem push de tags. Ele pode ser ignorado com `--no-verify` e
+nao substitui branch protection server-side.
+
 ## Problemas Conhecidos
 
 - O script `api:lint` executa ESLint com `--fix`; nao use esse script para uma
@@ -55,5 +118,7 @@ PASSWORD_PEPPER=ci-test-pepper npm run api:vitest
   ambientes sem esses servicos se isso puder causar efeitos colaterais.
 - O workflow `Deploy to VPS` permanece manual e nao deve ser usado durante a
   RTS-60.
+- A politica de fluxo de branches e reforcada por CI, hooks locais, auditoria e
+  documentacao, sem enforcement server-side do GitHub.
 - Vulnerabilidades apontadas por `npm audit`/Dependabot existem e devem ser
   tratadas em trabalho separado.

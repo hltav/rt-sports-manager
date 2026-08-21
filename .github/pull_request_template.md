@@ -1,6 +1,13 @@
-## Issue Linear
+## Linear
 
-RTS-000
+<!-- prettier-ignore -->
+Issue: RTS-___
+
+## Branch flow
+
+- [ ] Este PR é uma feature/fix/chore destinada a `develop`.
+- [ ] Este é um PR de release com origem `develop` e destino `master`.
+- [ ] Este PR não pula o fluxo obrigatório entre `develop` e `master`.
 
 ## Objetivo
 
@@ -20,12 +27,14 @@ Descreva o objetivo do PR.
 
 ```
 
-## Resultados das Validacoes
+## Validation
 
-- [ ] Typecheck
-- [ ] Testes
-- [ ] Build
-- [ ] Smoke test quando aplicavel
+- [ ] Typecheck executado
+- [ ] Testes executados
+- [ ] Build executado quando aplicável
+- [ ] Documentação atualizada
+- [ ] Nenhum segredo ou artefato foi incluído
+- [ ] Nenhum deploy foi executado
 
 ## Impacto de Banco ou Migration
 
