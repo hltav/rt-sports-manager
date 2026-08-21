@@ -8,7 +8,7 @@ remains the current runnable application and now lives in `apps/api`.
 ```text
 apps/
   api/                  Existing NestJS backend
-  web/                  Reserved for the future frontend import
+  web/                  Current landing page, isolated from the admin frontend
 services/
   processing-go/        Planned Go processing service
   analytics-python/     Planned Python analytics service
@@ -44,6 +44,9 @@ npm run api:vitest
 npm run api:jest
 npm run api:lint
 npm run api:start:dev
+npm run web:typecheck
+npm run web:build
+npm run web:dev
 ```
 
 The backend can also be run from `apps/api` with its local scripts:
@@ -73,9 +76,15 @@ non-sensitive template.
 `services/processing-go` and `services/analytics-python` are placeholders only.
 They do not contain implementations in this stage.
 
+## Frontend
+
+`apps/web` contains the current public landing page as an independent Next.js
+workspace. It is intentionally separate from the existing administrative
+frontend in `rtsm_dashboard`, which has not been migrated in this stage.
+
 ## Pending Decisions
 
-- Frontend import and package manager comparison are pending.
+- Administrative and user frontend separation/migration is pending.
 - Docker/containerization for the API is pending; no Dockerfile was created in
   this stage.
 - Shared packages are placeholders until the frontend and contract boundaries

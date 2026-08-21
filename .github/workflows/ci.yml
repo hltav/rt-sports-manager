@@ -45,3 +45,9 @@ jobs:
 
       - name: Build API
         run: npm run api:build
+
+      - name: Typecheck Web
+        run: npm run web:typecheck
+
+      - name: Build Web
+        run: npm run web:build

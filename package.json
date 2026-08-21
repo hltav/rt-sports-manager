@@ -16,6 +16,10 @@
     "api:vitest": "npm run vitest:run --workspace apps/api",
     "api:prisma:generate": "npm exec --workspace apps/api -- prisma generate",
     "api:start:dev": "npm run start:dev --workspace apps/api",
-    "api:start:prod": "npm run start:prod --workspace apps/api"
+    "api:start:prod": "npm run start:prod --workspace apps/api",
+    "web:dev": "npm run dev --workspace apps/web",
+    "web:build": "npm run build --workspace apps/web",
+    "web:start": "npm run start --workspace apps/web",
+    "web:typecheck": "npm run typecheck --workspace apps/web"
   }
 }
