@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {},
+  "files": [],
+  "references": [
+    {
+      "path": "./apps/api"
+    },
+    {
+      "path": "./apps/web"
+    }
+  ]
+}

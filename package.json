@@ -8,6 +8,9 @@
     "packages/*"
   ],
   "scripts": {
+    "prepare": "husky",
+    "commitlint": "commitlint",
+    "lint-staged": "lint-staged",
     "api:build": "npm run build --workspace apps/api",
     "api:typecheck": "npm run tsc:build --workspace apps/api -- --noEmit --incremental false",
     "api:lint": "npm run lint --workspace apps/api",
@@ -16,6 +19,16 @@
     "api:vitest": "npm run vitest:run --workspace apps/api",
     "api:prisma:generate": "npm exec --workspace apps/api -- prisma generate",
     "api:start:dev": "npm run start:dev --workspace apps/api",
-    "api:start:prod": "npm run start:prod --workspace apps/api"
+    "api:start:prod": "npm run start:prod --workspace apps/api",
+    "web:dev": "npm run dev --workspace apps/web",
+    "web:build": "npm run build --workspace apps/web",
+    "web:start": "npm run start --workspace apps/web",
+    "web:typecheck": "npm run typecheck --workspace apps/web"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.2",
+    "@commitlint/config-conventional": "^21.2.2",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0"
   }
 }

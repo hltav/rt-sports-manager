@@ -1,39 +1,62 @@
 # RT Sports Manager
 
-RT Sports Manager is being organized as a monorepo. The existing NestJS backend
-remains the current runnable application and now lives in `apps/api`.
+O RT Sports Manager está sendo organizado como monorepo. O backend NestJS
+existente continua sendo a aplicação executável atual e agora vive em
+`apps/api`.
 
-## Structure
+## Objetivo
+
+O RT Sports Manager centraliza gestao de banca, eventos, resultados e
+integracoes esportivas para apoiar operacoes de apostas com dados auditaveis.
+Esta fundacao organiza o repositorio para que API, landing page, servicos
+futuros e pacotes compartilhados possam evoluir com fronteiras claras.
+
+## Requisitos
+
+- Node.js 22 ou versao compativel com o CI.
+- npm.
+- PostgreSQL e Redis para execucao completa da API em desenvolvimento.
+- Variaveis locais baseadas em `apps/api/.env.example`, sem versionar valores
+  sensiveis.
+
+## Instalacao
+
+```bash
+npm ci
+npm run api:prisma:generate
+```
+
+## Estrutura
 
 ```text
 apps/
-  api/                  Existing NestJS backend
-  web/                  Reserved for the future frontend import
+  api/                  Backend NestJS existente
+  web/                  Landing page atual, isolada do frontend administrativo
 services/
-  processing-go/        Planned Go processing service
-  analytics-python/     Planned Python analytics service
+  processing-go/        Serviço Go de processamento planejado
+  analytics-python/     Serviço Python de analytics planejado
 packages/
-  contracts/            Planned OpenAPI, Protobuf and event contracts
-  ui/                   Reserved for shared UI after frontend analysis
-  types/                Reserved for shared TypeScript types
-  eslint-config/        Reserved for shared ESLint configuration
-  typescript-config/    Reserved for shared TypeScript configuration
+  contracts/            Contratos OpenAPI, Protobuf e eventos planejados
+  ui/                   Reservado para UI compartilhada apos analise do frontend
+  types/                Reservado para tipos TypeScript compartilhados
+  eslint-config/        Reservado para configuracao ESLint compartilhada
+  typescript-config/    Reservado para configuracao TypeScript compartilhada
 infra/
-  docker/               Future Docker assets
-  compose/              Future Compose files
-  monitoring/           Future observability assets
-  deploy/               Future deployment assets
-docs/                   Project documentation
+  docker/               Artefatos Docker futuros
+  compose/              Arquivos Compose futuros
+  monitoring/           Artefatos futuros de observabilidade
+  deploy/               Artefatos futuros de publicacao
+docs/                   Documentacao do projeto
 ```
 
-## Package Manager
+## Gerenciador de Pacotes
 
-The repository currently uses npm. The canonical lockfile is the root
-`package-lock.json`; `apps/api` does not keep an independent lockfile.
+O repositorio usa npm. O lockfile canonico e o `package-lock.json` da raiz;
+`apps/api` nao mantem um lockfile independente.
 
-## Commands
+## Comandos
 
-From the repository root:
+A partir da raiz do repositorio:
 
 ```bash
 npm ci
@@ -44,9 +67,13 @@ npm run api:vitest
 npm run api:jest
 npm run api:lint
 npm run api:start:dev
+npm run web:typecheck
+npm run web:build
+npm run web:dev
 ```
 
-The backend can also be run from `apps/api` with its local scripts:
+O backend tambem pode ser executado a partir de `apps/api` com seus scripts
+locais:
 
 ```bash
 npm run build
@@ -59,26 +86,41 @@ npm run start:dev
 
 ## Backend
 
-The current backend is a NestJS API using Prisma and PostgreSQL. It includes the
-existing modules for authentication, users, bankroll management, events,
-monitoring, sports data integrations, image uploads, queues and email templates.
+O backend atual e uma API NestJS usando Prisma e PostgreSQL. Ele inclui os
+modulos existentes de autenticacao, usuarios, gestao de banca, eventos,
+monitoramento, integracoes de dados esportivos, upload de imagens, filas e
+templates de e-mail.
 
-The Prisma schema and migrations were moved to `apps/api/prisma` without content
-changes. The API expects environment variables from `apps/api/.env` when run
-with `apps/api` as the working directory. Use `apps/api/.env.example` as the
-non-sensitive template.
+O schema e as migrations do Prisma foram movidos para `apps/api/prisma` sem
+alteracoes de conteudo. A API espera variaveis de ambiente em `apps/api/.env`
+quando executada com `apps/api` como diretorio de trabalho. Use
+`apps/api/.env.example` como template sem dados sensiveis.
 
-## Planned Services
+## Servicos Planejados
 
-`services/processing-go` and `services/analytics-python` are placeholders only.
-They do not contain implementations in this stage.
+`services/processing-go` e `services/analytics-python` sao apenas placeholders.
+Eles nao contem implementacoes nesta etapa.
 
-## Pending Decisions
+## Frontend
 
-- Frontend import and package manager comparison are pending.
-- Docker/containerization for the API is pending; no Dockerfile was created in
-  this stage.
-- Shared packages are placeholders until the frontend and contract boundaries
-  are analyzed.
-- Some preexisting typecheck, lint and Jest coverage issues remain as baseline
-  and were not fixed during the structural migration.
+`apps/web` contem a landing page publica atual como workspace Next.js
+independente. Ela fica intencionalmente separada do frontend administrativo
+existente em `rtsm_dashboard`, que nao foi migrado nesta etapa.
+
+## Decisoes Pendentes
+
+- A separacao/migracao dos frontends administrativo e do usuario continua
+  pendente.
+- Docker/containerizacao da API continua pendente; nenhum Dockerfile foi criado
+  nesta etapa.
+- Pacotes compartilhados permanecem como placeholders ate a analise dos
+  limites do frontend e dos contratos.
+- Algumas questoes preexistentes de typecheck, lint e cobertura Jest continuam
+  como baseline e nao foram corrigidas durante a migracao estrutural.
+
+## Documentacao
+
+- [Indice da documentacao](./docs/README.md)
+- [Arquitetura](./docs/ARCHITECTURE.md)
+- [Desenvolvimento](./docs/DEVELOPMENT.md)
+- [Contribuindo](./CONTRIBUTING.md)
