@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  commit-validation:
+    name: Commit validation
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --include-workspace-root --no-audit
+
+      - name: Validate commit messages
+        run: >
+          npx commitlint
+          --from "${{ github.event.pull_request.base.sha }}"
+          --to "${{ github.event.pull_request.head.sha }}"
+          --verbose
+
+  api-validation:
+    name: API validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --include-workspace-root --no-audit
+
+      - name: Generate Prisma Client
+        run: npm run api:prisma:generate
+
+      - name: Typecheck API
+        run: npm exec --workspace apps/api -- tsc --project tsconfig.build.json --noEmit --incremental false
+
+      - name: Run API unit tests
+        env:
+          PASSWORD_PEPPER: ci-test-pepper
+        run: npm run api:vitest
+
+      - name: Build API
+        run: npm run api:build
+
+      - name: Typecheck Web
+        run: npm run web:typecheck
+
+      - name: Build Web
+        run: npm run web:build

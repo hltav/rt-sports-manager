@@ -1,21 +1,23 @@
-# Monorepo Foundation Notes
+# Notas da Fundacao do Monorepo
 
-This stage only moves the existing NestJS backend to `apps/api` and creates the
-minimum monorepo foundation.
+Esta etapa mantem o backend NestJS existente em `apps/api`, preserva a landing
+page atual em `apps/web` e cria a fundacao minima do monorepo.
 
-## Preserved
+## Preservado
 
-- NestJS backend business logic.
-- Prisma schema and migrations.
-- Existing tests, including preexisting failing checks.
-- npm package manager.
-- Root GitHub Actions workflow location.
+- Regras de negocio do backend NestJS.
+- Schema e migrations do Prisma.
+- Testes existentes, incluindo falhas preexistentes quando houver.
+- Landing page atual em `apps/web`.
+- Gerenciador de pacotes npm.
+- Localizacao dos workflows do GitHub Actions na raiz.
 
-## Not Implemented
+## Nao Implementado
 
-- Frontend import.
-- Go or Python services.
-- Shared UI components.
-- API contracts.
-- Dockerfile or Compose runtime.
-- Payment, AI or production database changes.
+- Migracao do frontend administrativo a partir de `rtsm_dashboard`.
+- Separacao definitiva dos frontends alem do workspace atual da landing.
+- Servicos Go ou Python.
+- Componentes de UI compartilhados.
+- Contratos de API.
+- Dockerfile ou runtime Compose.
+- Pagamentos, IA ou alteracoes em banco de producao.

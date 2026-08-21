@@ -2,9 +2,11 @@
 /dist
 /node_modules
 /build
+*.tsbuildinfo
 apps/*/dist
 apps/*/node_modules
 apps/*/build
+apps/*/.next
 packages/*/dist
 packages/*/node_modules
 packages/*/build

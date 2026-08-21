@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+
+echo "Validando arquivos staged com lint-staged..."
+npx --no -- lint-staged --no-stash
