@@ -35,12 +35,22 @@ jobs:
       - name: Install dependencies
         run: npm ci --include-workspace-root --no-audit
 
-      - name: Validate commit messages
-        run: >
-          npx commitlint
-          --from "${{ github.event.pull_request.base.sha }}"
-          --to "${{ github.event.pull_request.head.sha }}"
-          --verbose
+      - name: Validate non-merge commit messages
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          while IFS= read -r COMMIT_SHA; do
+            echo "Validating commit: $COMMIT_SHA"
+            git show -s --format='%B' "$COMMIT_SHA" |
+              npx commitlint --verbose
+          done < <(
+            git rev-list \
+              --reverse \
+              --no-merges \
+              "${BASE_SHA}..${HEAD_SHA}"
+          )
 
   api-validation:
     name: API validation
