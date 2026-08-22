@@ -1,41 +1,121 @@
-# AGENTS.md
+# AGENTS.md — RT Sports Manager
 
-## Repository Structure
+## Finalidade
 
-- `apps/api`: existing NestJS backend. Keep it runnable in isolation.
-- `apps/web`: reserved for the future frontend import.
-- `services/processing-go`: planned Go processing service, not implemented.
-- `services/analytics-python`: planned Python analytics service, not implemented.
-- `packages/*`: reserved shared packages and future contracts.
-- `infra/*`: future infrastructure assets.
-- `.github/workflows`: GitHub Actions workflows remain at the repository root.
+Este arquivo define as regras globais para qualquer agente que trabalhe neste
+monorepo. Instruções mais específicas podem existir em subdiretórios, mas não
+anulam as regras globais de segurança, preservação do backend e validação.
 
-## Commands
+## Estrutura do repositório
 
-- Install: `npm ci`
+- `apps/api`: backend NestJS existente. Deve continuar executável isoladamente.
+- `apps/web`: aplicação Next.js destinada aos usuários e destino da migração da
+  área de usuário do frontend legado.
+- `apps/web_admin`: aplicação Next.js administrativa independente. Pode ser criada
+  ou modificada somente quando a tarefa autorizar trabalho administrativo.
+- `services/processing-go`: serviço Go planejado, ainda não implementado.
+- `services/analytics-python`: serviço Python planejado, ainda não implementado.
+- `packages/*`: pacotes compartilhados. Somente código comprovadamente
+  reutilizável pode ser movido para esse diretório.
+- `infra/*`: ativos futuros de infraestrutura.
+- `.github/workflows`: workflows do GitHub Actions permanecem na raiz.
+
+## Comandos atuais
+
+- Instalação: `npm ci`
 - Prisma: `npm run api:prisma:generate`
-- Build API: `npm run api:build`
-- Typecheck API: `npm run api:typecheck`
-- Vitest API: `npm run api:vitest`
-- Jest API: `npm run api:jest`
-- Lint API: `npm run api:lint`
-- Dev API: `npm run api:start:dev`
+- Build da API: `npm run api:build`
+- Typecheck da API: `npm run api:typecheck`
+- Vitest da API: `npm run api:vitest`
+- Jest da API: `npm run api:jest`
+- Lint da API: `npm run api:lint`
+- Desenvolvimento da API: `npm run api:start:dev`
 
-## Rules
+Os comandos do frontend devem ser descobertos no código legado e validados
+antes de serem adicionados aos scripts da raiz. Não invente comandos.
 
-- Preserve the existing NestJS backend behavior.
-- Do not rewrite business rules, controllers, services, DTOs or Prisma schema
-  without explicit authorization.
-- Do not edit existing migrations.
-- Do not add Go, Python, frontend, payment or AI implementations in foundation
-  work.
-- Do not commit secrets or `.env` files.
-- Keep npm as the package manager until the frontend is analyzed.
+## Regras do backend
 
-## Completion Criteria
+- Preserve o comportamento atual do backend NestJS.
+- Não reescreva regras de negócio, controllers, services, DTOs ou schema Prisma
+  sem autorização explícita.
+- Não edite migrations existentes.
+- Mantenha `apps/api` executável, testável e publicável independentemente dos
+  frontends.
+- Trabalho de migração do frontend não autoriza alterações de comportamento na
+  API.
+- Se o frontend legado depender de um contrato inexistente, documente a lacuna;
+  não improvise uma alteração no backend.
 
-- The API installs through the root npm workspace.
-- Prisma Client generation succeeds for `apps/api`.
-- NestJS build results match the current baseline.
-- Typecheck, lint and tests are run and compared with baseline.
-- Any remaining failures are documented as preexisting or newly introduced.
+## Regras da migração do frontend
+
+- Trate o repositório legado como fonte de migração somente leitura.
+- Não edite, formate, renomeie, mova ou exclua arquivos no repositório legado.
+- Não copie diretórios inteiros cegamente.
+- Antes de copiar qualquer arquivo, identifique sua responsabilidade, suas
+  dependências, seu destino e se ele ainda é utilizado.
+- Classifique os itens como `web`, `admin`, `shared`, `temporary`, `obsolete` ou
+  `needs-decision`.
+- `apps/web` deve conter somente funcionalidades destinadas ao usuário.
+- `apps/web_admin` deve conter somente funcionalidades administrativas.
+- Não inclua páginas, regras ou dependências exclusivamente administrativas no
+  bundle de `apps/web`.
+- Não considere algo compartilhável apenas porque existe em mais de um arquivo.
+- Mova código para `packages/*` somente quando ele for independente das rotas e
+  das regras específicas de cada aplicação.
+- Não mova regra de negócio para pacotes de UI.
+- Preserve o comportamento funcional e visual existente durante a migração;
+  redesign não faz parte da migração.
+- Não altere RBAC, cookies, CORS, sessões ou autenticação sem autorização
+  explícita da issue de segurança correspondente.
+- Autorização administrativa deve continuar validada no backend; ocultar UI não
+  constitui controle de acesso.
+- Não copie `.env`, secrets, tokens, builds, caches, logs, `node_modules` ou
+  artefatos gerados.
+- Não atualize dependências durante a migração, salvo quando indispensável e
+  autorizado após justificativa documentada.
+- Mantenha npm como gerenciador de pacotes.
+
+## Regras gerais de alteração
+
+- Inspecione primeiro e implemente depois de apresentar o plano.
+- Faça alterações em lotes pequenos, verificáveis e reversíveis.
+- Não misture a RTS-65 com implementação de Go, Python, pagamentos ou IA.
+- Não crie funcionalidades novas durante uma migração estrutural.
+- Preserve mudanças preexistentes do usuário e não reverta alterações fora do
+  escopo.
+- Não use comandos destrutivos contra repositórios, workspaces ou bancos.
+- Não faça commit, push, merge ou abertura de PR sem autorização explícita.
+- Não adicione secrets nem arquivos `.env` ao Git.
+- Informe antes de adicionar dependência de produção.
+
+## Critérios globais de conclusão
+
+### Backend afetado direta ou indiretamente
+
+- A instalação continua funcionando pelo workspace npm da raiz.
+- A geração do Prisma Client funciona para `apps/api`.
+- Build, typecheck, lint e testes da API são executados e comparados com o
+  baseline anterior.
+
+### Frontend afetado
+
+- Todo arquivo migrado possui origem, destino e responsabilidade registrados.
+- As responsabilidades de usuário e administração permanecem separadas.
+- Cada aplicação afetada executa build, lint e typecheck de forma independente,
+  quando esses comandos estiverem configurados.
+- Nenhum código administrativo é incluído acidentalmente em `apps/web`.
+- Nenhum secret ou `.env` do legado é migrado.
+- O diff é revisado antes da conclusão.
+- Falhas restantes são classificadas como preexistentes ou introduzidas.
+
+## Formato da entrega do agente
+
+Ao finalizar uma etapa, informe:
+
+1. resumo do que foi encontrado ou alterado;
+2. arquivos criados, modificados ou migrados;
+3. comandos executados e respectivos resultados;
+4. riscos, lacunas e decisões pendentes;
+5. escopo que permaneceu intencionalmente fora da etapa;
+6. próximo lote recomendado.

@@ -23,7 +23,11 @@
     "web:dev": "npm run dev --workspace apps/web",
     "web:build": "npm run build --workspace apps/web",
     "web:start": "npm run start --workspace apps/web",
-    "web:typecheck": "npm run typecheck --workspace apps/web"
+    "web:typecheck": "npm run typecheck --workspace apps/web",
+    "web-admin:dev": "npm run dev --workspace apps/web_admin",
+    "web-admin:build": "npm run build --workspace apps/web_admin",
+    "web-admin:start": "npm run start --workspace apps/web_admin",
+    "web-admin:typecheck": "npm run typecheck --workspace apps/web_admin"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.2",
