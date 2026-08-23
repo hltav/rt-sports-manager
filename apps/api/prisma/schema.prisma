@@ -118,6 +118,7 @@ model User {
   password            String
   role                Role                 @default(USER)
   isActive            Boolean              @default(true)
+  isSystemOwner       Boolean              @default(false)
   emailVerifications  EmailVerification[]
   clientData          ClientData?
   emailVerifiedAt     DateTime?

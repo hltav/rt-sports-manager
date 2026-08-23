@@ -22,7 +22,10 @@ import {
   UpdateUserSchema,
 } from './../../../libs';
 import { AdminUsersService } from '../services/adminUsers.service';
-import { ChangeUserRoleDto } from '../schemas/userRole.schema';
+import {
+  ChangeUserRoleDto,
+  ChangeUserRoleSchema,
+} from '../schemas/userRole.schema';
 import { Request } from './../../../libs/common/interface/request.interface';
 import { ZodValidationPipe } from './../../../libs/utils/zodValidation.pipe';
 
@@ -79,6 +82,7 @@ export class AdminUsersController {
   }
 
   @Patch(':id/role')
+  @UsePipes(new ZodValidationPipe(ChangeUserRoleSchema))
   changeRole(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: ChangeUserRoleDto,

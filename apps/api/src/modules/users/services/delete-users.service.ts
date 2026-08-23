@@ -41,6 +41,7 @@ import {
 import { PrismaService } from './../../../libs/database';
 import { Role } from '@prisma/client';
 import { User } from './../../../libs/common/dto/user/user.schema';
+import { assertCanMutateAdministrativeLifecycle } from './admin-account-lifecycle.policy';
 
 @Injectable()
 export class UserDeleteService {
@@ -50,46 +51,29 @@ export class UserDeleteService {
     id: number,
     currentUser: { id: number; role: Role },
   ): Promise<User> {
-    const targetUser = await this.prisma.user.findUnique({
-      where: { id: Number(id) },
-    });
-
-    if (!targetUser) {
-      throw new NotFoundException('User not found!');
-    }
-
-    // 🔐 SUPER_ADMIN pode tudo
-    if (currentUser.role !== Role.SUPER_ADMIN) {
-      // USER só pode deletar a si mesmo
-      if (currentUser.role === Role.USER) {
-        if (currentUser.id !== id) {
-          throw new ForbiddenException('Você não pode deletar outro usuário');
-        }
-      }
-
-      // ADMIN só pode deletar USER
-      if (currentUser.role === Role.ADMIN) {
-        if (targetUser.role !== Role.USER) {
-          throw new ForbiddenException('ADMIN não pode deletar este usuário');
-        }
-      }
-    }
-
-    // 🔥 Segurança extra: nunca permitir deletar o último SUPER_ADMIN
-    if (targetUser.role === Role.SUPER_ADMIN) {
-      const superAdminCount = await this.prisma.user.count({
-        where: { role: Role.SUPER_ADMIN },
+    return this.prisma.$transaction(async (tx) => {
+      const targetUser = await tx.user.findUnique({
+        where: { id: Number(id) },
       });
 
-      if (superAdminCount <= 1) {
-        throw new ForbiddenException(
-          'Não é permitido remover o último SUPER_ADMIN',
-        );
+      if (!targetUser) {
+        throw new NotFoundException('User not found!');
       }
-    }
 
-    // Idealmente isso deveria estar em uma transação
-    await this.prisma.$transaction(async (tx) => {
+      assertCanMutateAdministrativeLifecycle(targetUser, currentUser, 'delete');
+
+      if (targetUser.role === Role.SUPER_ADMIN) {
+        const superAdminCount = await tx.user.count({
+          where: { role: Role.SUPER_ADMIN },
+        });
+
+        if (superAdminCount <= 1) {
+          throw new ForbiddenException(
+            'Não é permitido remover o último SUPER_ADMIN',
+          );
+        }
+      }
+
       await tx.emailVerification.deleteMany({
         where: { userId: id },
       });
@@ -97,8 +81,8 @@ export class UserDeleteService {
       await tx.user.delete({
         where: { id },
       });
-    });
 
-    return targetUser;
+      return targetUser;
+    });
   }
 }
