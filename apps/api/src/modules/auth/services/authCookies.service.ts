@@ -6,23 +6,46 @@ export type AuthTokens = {
   refreshToken: string;
 };
 
+const ACCESS_COOKIE_MAX_AGE_SECONDS = 15 * 60;
+const REFRESH_COOKIE_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
+
+type AuthCookieOptions = {
+  path: '/';
+  httpOnly: true;
+  secure: boolean;
+  sameSite: 'lax';
+  domain?: string;
+};
+
 @Injectable()
 export class AuthCookieService {
-  private cookieDomain: string;
+  private cookieDomain?: string;
 
   constructor() {
-    this.cookieDomain = process.env.COOKIE_DOMAIN || 'localhost';
+    this.cookieDomain = process.env.COOKIE_DOMAIN;
   }
 
-  private getCookieOptions() {
+  private shouldUseSecureCookies(): boolean {
+    if (process.env.NODE_ENV === 'production') {
+      return true;
+    }
+
+    if (process.env.NODE_ENV === 'test') {
+      return false;
+    }
+
+    return process.env.COOKIE_SECURE === 'true';
+  }
+
+  private getCookieOptions(): AuthCookieOptions {
     const isProduction = process.env.NODE_ENV === 'production';
 
     return {
       path: '/',
       httpOnly: true,
-      secure: true, // você usa https
-      sameSite: 'none' as const,
-      ...(isProduction && { domain: this.cookieDomain }),
+      secure: this.shouldUseSecureCookies(),
+      sameSite: 'lax',
+      ...(isProduction && this.cookieDomain && { domain: this.cookieDomain }),
     };
   }
 
@@ -31,12 +54,12 @@ export class AuthCookieService {
 
     reply.setCookie('access_token', tokens.accessToken, {
       ...opts,
-      maxAge: 15 * 60 * 1000, // 15 min em ms
+      maxAge: ACCESS_COOKIE_MAX_AGE_SECONDS,
     });
 
     reply.setCookie('refresh_token', tokens.refreshToken, {
       ...opts,
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 dias em ms
+      maxAge: REFRESH_COOKIE_MAX_AGE_SECONDS,
     });
   }
 
@@ -45,13 +68,11 @@ export class AuthCookieService {
 
     reply.clearCookie('access_token', {
       ...opts,
-      maxAge: 0,
       expires: new Date(0),
     });
 
     reply.clearCookie('refresh_token', {
       ...opts,
-      maxAge: 0,
       expires: new Date(0),
     });
   }
