@@ -48,6 +48,29 @@ export class UsersService {
     return this.userUpdateService.update(id, updateUser, currentUser);
   }
 
+  async updateRefreshToken(
+    id: number,
+    refreshToken: string | null,
+  ): Promise<void> {
+    return this.userUpdateService.updateRefreshToken(id, refreshToken);
+  }
+
+  async updateActiveState(
+    id: number,
+    isActive: boolean,
+    currentUser: AuthContext,
+  ): Promise<GetUserDTO> {
+    return this.userUpdateService.updateActiveState(id, isActive, currentUser);
+  }
+
+  async updateRole(
+    id: number,
+    role: AuthContext['role'],
+    currentUser: AuthContext,
+  ): Promise<GetUserDTO> {
+    return this.userUpdateService.updateRole(id, role, currentUser);
+  }
+
   async delete(id: number, currentUser: AuthContext): Promise<User> {
     return this.userDeleteService.delete(id, currentUser);
   }

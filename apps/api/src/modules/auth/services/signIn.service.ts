@@ -4,7 +4,6 @@ import { UsersService } from '../../users/users.service';
 import { GetUserDTO } from '../../../libs/common/dto/user';
 import { JwtPayload } from '../dto/jwt-payload.dto';
 import { EncryptionService } from '../../../libs/EncryptedData/services/encryptedData.service';
-import { AuthContext } from '../../../modules/users/proxies/serviceProxies/users-finders.proxy.service';
 
 @Injectable()
 export class SignInService {
@@ -76,16 +75,9 @@ export class SignInService {
 
     const hashedRefreshToken = await this.crypto.hashPassword(refreshToken);
 
-    // 3. O próprio usuário autenticado é o caller para o update
-    const authenticatedCaller: AuthContext = {
-      id: decryptedUser.id,
-      role: decryptedUser.role,
-    };
-
-    await this.usersService.update(
+    await this.usersService.updateRefreshToken(
       decryptedUser.id,
-      { refreshToken: hashedRefreshToken },
-      authenticatedCaller,
+      hashedRefreshToken,
     );
 
     const userWithoutPassword: GetUserDTO = {

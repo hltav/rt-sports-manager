@@ -21,10 +21,6 @@ export class SignOutService {
       throw new NotFoundException('User not found');
     }
 
-    await this.usersService.update(
-      userId,
-      { refreshToken: null },
-      authenticatedCaller,
-    );
+    await this.usersService.updateRefreshToken(userId, null);
   }
 }

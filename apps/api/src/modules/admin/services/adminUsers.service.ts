@@ -18,7 +18,7 @@ export class AdminUsersService {
       );
     }
 
-    return this.usersService.update(userId, { isActive: false }, currentUser);
+    return this.usersService.updateActiveState(userId, false, currentUser);
   }
 
   async changeRole(userId: number, role: Role, currentUser: AuthContext) {
@@ -29,7 +29,7 @@ export class AdminUsersService {
       throw new ForbiddenException('Você não tem permissão para alterar roles');
     }
 
-    return this.usersService.update(userId, { role }, currentUser);
+    return this.usersService.updateRole(userId, role, currentUser);
   }
 
   async findAllUsers(currentUser: AuthContext) {

@@ -9,14 +9,21 @@ import {
   Query,
   Req,
   UseGuards,
+  UsePipes,
 } from '@nestjs/common';
 import { JwtAuthGuard } from './../../libs/common/guards/jwt-auth.guard';
 import { RolesGuard } from './../../libs/common/guards/roles.guard';
-import { GetUserDTO, UpdateUserDTO, User } from './../../libs/common/dto/user';
+import {
+  GetUserDTO,
+  UpdateUserDTO,
+  UpdateUserSchema,
+  User,
+} from './../../libs/common/dto/user';
 import { Roles } from './../../libs/common/decorator/roles.decorator';
 import { Request } from './../../libs/common/interface/request.interface';
 import { UsersServiceProxy } from './proxies/user.cache.proxy.service';
 import { Role } from '@prisma/client';
+import { ZodValidationPipe } from './../../libs/utils/zodValidation.pipe';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -68,6 +75,7 @@ export class UsersController {
   // ✅ USER pode atualizar a si mesmo
   @Put(':id')
   @Roles(Role.SUPER_ADMIN, Role.ADMIN, Role.USER)
+  @UsePipes(new ZodValidationPipe(UpdateUserSchema))
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateUser: Partial<UpdateUserDTO>,
