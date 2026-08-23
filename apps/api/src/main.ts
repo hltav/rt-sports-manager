@@ -16,6 +16,10 @@ import { LoggingService } from './modules/monitoring/services/logging.service';
 import * as fs from 'fs';
 import * as path from 'path';
 import { SilentExceptionFilter } from './modules/auth/filter/exception.filter';
+import {
+  buildCorsOptions,
+  CORS_ALLOWED_ORIGINS_ENV,
+} from './config/cors.config';
 
 async function bootstrap() {
   const isDev = process.env.NODE_ENV !== 'production';
@@ -52,29 +56,14 @@ async function bootstrap() {
   const port = configService.get<number>('PORT') || 3000;
 
   // 🔧 CORS – Configurado antes de tudo
-  await app.register(cors, {
-    origin: (origin, cb) => {
-      const allowedOrigins = [
-        'http://localhost:3001',
-        'https://localhost:3001',
-        'https://app.rtsportsmanager.com',
-        'https://admin.rtsportsmanager.com',
-        'https://rtsportsmanager.com',
-        'https://www.rtsportsmanager.com',
-      ];
-
-      if (!origin || allowedOrigins.includes(origin)) {
-        cb(null, true);
-      } else {
-        loggingService.warn(`Blocked CORS origin: ${origin}`, 'CORS');
-        cb(new Error('Not allowed by CORS'), '');
-      }
-    },
-    credentials: true,
-    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'Cookie'],
-    preflightContinue: false,
-  });
+  await app.register(
+    cors,
+    buildCorsOptions({
+      environment: process.env.NODE_ENV,
+      configuredOrigins: configService.get<string>(CORS_ALLOWED_ORIGINS_ENV),
+      logger: loggingService,
+    }),
+  );
 
   // 🍪 Cookies
   await app.register(cookie);

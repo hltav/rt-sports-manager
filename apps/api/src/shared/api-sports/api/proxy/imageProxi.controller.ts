@@ -33,9 +33,7 @@ export class ImageProxyController {
       res
         .header('Content-Type', response.headers['content-type'] || 'image/png')
         .header('Cache-Control', 'public, max-age=86400')
-        .header('Access-Control-Allow-Origin', '*')
         .header('Cross-Origin-Resource-Policy', 'cross-origin')
-        .header('Access-Control-Allow-Credentials', 'true')
         .header(
           'Access-Control-Expose-Headers',
           'Content-Type, Content-Length',
