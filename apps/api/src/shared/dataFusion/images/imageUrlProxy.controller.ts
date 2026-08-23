@@ -59,7 +59,6 @@ export class ImageUrlProxyController {
       res
         .header('Content-Type', contentType)
         .header('Cache-Control', 'public, max-age=2592000') // cache de 30 dias
-        .header('Access-Control-Allow-Origin', '*')
         .header('Cross-Origin-Resource-Policy', 'cross-origin');
 
       res.send(response.data);
