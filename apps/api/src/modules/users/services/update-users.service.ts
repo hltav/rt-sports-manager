@@ -91,7 +91,7 @@ export class UserUpdateService {
 
       return tx.user.update({
         where: { id: targetUser.id },
-        data: { isActive },
+        data: { isActive, refreshToken: null },
         select: {
           id: true,
           firstname: true,
@@ -119,7 +119,7 @@ export class UserUpdateService {
 
       return tx.user.update({
         where: { id: targetUser.id },
-        data: { role },
+        data: { role, refreshToken: null },
         select: {
           id: true,
           firstname: true,
