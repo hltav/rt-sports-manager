@@ -50,6 +50,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { Role } from '@prisma/client';
 import { Request } from './../../../libs/common/interface/request.interface';
+import { ROLES_METADATA_KEY } from '../decorator/roles.decorator';
 import { roleHierarchy } from './../../../libs/utils/roleHierarchy';
 
 @Injectable()
@@ -59,12 +60,16 @@ export class RolesGuard implements CanActivate {
   constructor(private reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
-    const requiredRoles = this.reflector.get<Role[]>(
-      'roles',
-      context.getHandler(),
+    const requiredRoles = this.reflector.getAllAndOverride<Role[]>(
+      ROLES_METADATA_KEY,
+      [context.getHandler(), context.getClass()],
     );
 
-    if (!requiredRoles || requiredRoles.length === 0) {
+    if (requiredRoles === undefined) {
+      return true;
+    }
+
+    if (requiredRoles.length === 0) {
       return true;
     }
 
@@ -76,11 +81,13 @@ export class RolesGuard implements CanActivate {
     }
 
     const userLevel = roleHierarchy[user.role];
-    const requiredLevel = Math.max(
-      ...requiredRoles.map((role) => roleHierarchy[role]),
-    );
 
-    if (userLevel < requiredLevel) {
+    if (
+      userLevel === undefined ||
+      !requiredRoles.some(
+        (requiredRole) => userLevel >= roleHierarchy[requiredRole],
+      )
+    ) {
       throw new ForbiddenException(
         'You do not have permission to access this resource',
       );
