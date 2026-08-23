@@ -7,12 +7,14 @@ import {
   Res,
   UnauthorizedException,
   UseGuards,
+  UsePipes,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { Roles, RolesGuard } from '../../libs/common';
 import {
   User,
   CreateUserDTO,
+  CreateUserSchema,
   ForgotPasswordDTO,
   ResetPasswordDTO,
 } from './../../libs/common/dto/user';
@@ -22,6 +24,7 @@ import { SilentJwtAuthGuard } from './guards/silentJwtAuthGuard.guard';
 import { Request } from './../../libs/common/interface/request.interface';
 import { AuthCookieService } from './services/authCookies.service';
 import { Role } from '@prisma/client';
+import { ZodValidationPipe } from './../../libs/utils/zodValidation.pipe';
 
 interface AuthenticatedRequest extends Request {
   user: User;
@@ -38,6 +41,7 @@ export class AuthController {
   }
 
   @Post('register')
+  @UsePipes(new ZodValidationPipe(CreateUserSchema))
   async register(@Body() registerUser: CreateUserDTO) {
     return this.authService.register(registerUser);
   }

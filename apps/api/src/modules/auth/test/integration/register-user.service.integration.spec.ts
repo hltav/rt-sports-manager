@@ -59,7 +59,6 @@ describe('RegisterUserService - Realistic Integration', () => {
       nickname: 'alice123',
       email: 'alice@example.com',
       password: 'password',
-      role: Role.USER,
     };
 
     const user = await service.execute(createUserDto);
@@ -70,6 +69,7 @@ describe('RegisterUserService - Realistic Integration', () => {
       lastname: 'Smith',
       nickname: 'alice123',
       email: 'alice@example.com',
+      role: Role.USER,
     });
 
     // Verifica usuário no banco
@@ -78,6 +78,7 @@ describe('RegisterUserService - Realistic Integration', () => {
     });
     expect(userInDb).not.toBeNull();
     expect(userInDb!.password).toBe('hashed-password');
+    expect(userInDb!.role).toBe(Role.USER);
 
     // Verifica token de verificação
     const verification = await prisma.emailVerification.findFirst({
@@ -104,7 +105,6 @@ describe('RegisterUserService - Realistic Integration', () => {
       nickname: 'bob123',
       email: 'alice@example.com', // mesmo email da Alice
       password: 'password',
-      role: Role.USER,
     };
 
     await expect(service.execute(createUserDto)).rejects.toThrow(
@@ -119,7 +119,6 @@ describe('RegisterUserService - Realistic Integration', () => {
       nickname: 'alice123', // mesmo nickname da Alice
       email: 'charlie@example.com',
       password: 'password',
-      role: Role.USER,
     };
 
     await expect(service.execute(createUserDto)).rejects.toThrow(
@@ -135,7 +134,6 @@ describe('RegisterUserService - Realistic Integration', () => {
         nickname: 'david1',
         email: 'david1@example.com',
         password: 'pw1',
-        role: Role.USER,
       },
       {
         firstname: 'Eve',
@@ -143,7 +141,6 @@ describe('RegisterUserService - Realistic Integration', () => {
         nickname: 'eve1',
         email: 'eve1@example.com',
         password: 'pw2',
-        role: Role.USER,
       },
     ];
 
