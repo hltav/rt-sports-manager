@@ -8,6 +8,7 @@ import { RefreshTokenService } from '../../services/refreshToken.service';
 import { describe, beforeAll, it, expect, afterEach } from '@jest/globals';
 import { jest } from '@jest/globals';
 import { Role } from '@prisma/client';
+import { CryptoService } from '../../../../libs/crypto/services/crypto.service';
 
 describe('RefreshTokenService - Unit', () => {
   let service: RefreshTokenService;
@@ -17,8 +18,17 @@ describe('RefreshTokenService - Unit', () => {
   // Mock functions
   const mockJwtVerify = jest.fn();
   const mockJwtSign = jest.fn();
-  const mockFindUserById = jest.fn() as jest.MockedFunction<
-    UsersService['findUserById']
+  const mockFindAuthRefreshUserByIdSystem = jest.fn() as jest.MockedFunction<
+    UsersService['findAuthRefreshUserByIdSystem']
+  >;
+  const mockUpdateRefreshToken = jest.fn() as jest.MockedFunction<
+    UsersService['updateRefreshToken']
+  >;
+  const mockComparePassword = jest.fn() as jest.MockedFunction<
+    CryptoService['comparePassword']
+  >;
+  const mockHashPassword = jest.fn() as jest.MockedFunction<
+    CryptoService['hashPassword']
   >;
 
   beforeAll(async () => {
@@ -35,7 +45,15 @@ describe('RefreshTokenService - Unit', () => {
         {
           provide: UsersService,
           useValue: {
-            findUserById: mockFindUserById,
+            findAuthRefreshUserByIdSystem: mockFindAuthRefreshUserByIdSystem,
+            updateRefreshToken: mockUpdateRefreshToken,
+          },
+        },
+        {
+          provide: CryptoService,
+          useValue: {
+            comparePassword: mockComparePassword,
+            hashPassword: mockHashPassword,
           },
         },
       ],
@@ -60,26 +78,34 @@ describe('RefreshTokenService - Unit', () => {
 
     mockJwtVerify.mockReturnValue(mockPayload);
     mockJwtSign.mockImplementation(
-      (payload: JwtPayload) => `signed-${payload.sub}`,
+      (payload: JwtPayload, options?: { expiresIn: string }) =>
+        `${options?.expiresIn}-${payload.role}-${payload.sub}`,
     );
-    mockFindUserById.mockResolvedValue({
+    mockComparePassword.mockResolvedValue(true);
+    mockHashPassword.mockResolvedValue('hashed-new-refresh');
+    mockFindAuthRefreshUserByIdSystem.mockResolvedValue({
       id: 1,
-      firstname: 'João',
-      lastname: 'Da Silva',
       email: 'test@example.com',
       nickname: 'testuser',
-      role: Role.USER,
+      role: Role.ADMIN,
+      isActive: true,
+      refreshToken: 'hashed-current-refresh',
     });
 
     const tokens = await service.execute('valid-refresh-token');
 
-    expect(tokens.accessToken).toBe('signed-1');
-    expect(tokens.refreshToken).toBe('signed-1');
+    expect(tokens.accessToken).toBe('15m-ADMIN-1');
+    expect(tokens.refreshToken).toBe('7d-ADMIN-1');
     expect(mockJwtVerify).toHaveBeenCalledWith('valid-refresh-token');
-    expect(mockFindUserById).toHaveBeenCalledWith(1, {
-      id: 1,
-      role: Role.USER,
-    });
+    expect(mockFindAuthRefreshUserByIdSystem).toHaveBeenCalledWith(1);
+    expect(mockComparePassword).toHaveBeenCalledWith(
+      'valid-refresh-token',
+      'hashed-current-refresh',
+    );
+    expect(mockUpdateRefreshToken).toHaveBeenCalledWith(
+      1,
+      'hashed-new-refresh',
+    );
   });
 
   it('should throw UnauthorizedException for invalid token', async () => {
@@ -101,9 +127,79 @@ describe('RefreshTokenService - Unit', () => {
     };
 
     mockJwtVerify.mockReturnValue(mockPayload);
-    mockFindUserById.mockResolvedValue(null);
+    mockFindAuthRefreshUserByIdSystem.mockResolvedValue(null);
 
     await expect(service.execute('valid-token-user-not-found')).rejects.toThrow(
+      UnauthorizedException,
+    );
+  });
+
+  it('should throw UnauthorizedException if user is inactive', async () => {
+    const mockPayload: JwtPayload = {
+      sub: 3,
+      email: 'inactive@example.com',
+      nickname: 'inactive',
+      role: 'ADMIN',
+    };
+
+    mockJwtVerify.mockReturnValue(mockPayload);
+    mockFindAuthRefreshUserByIdSystem.mockResolvedValue({
+      id: 3,
+      email: 'inactive@example.com',
+      nickname: 'inactive',
+      role: Role.USER,
+      isActive: false,
+      refreshToken: 'hashed-current-refresh',
+    });
+
+    await expect(service.execute('valid-token-inactive-user')).rejects.toThrow(
+      UnauthorizedException,
+    );
+  });
+
+  it('should throw UnauthorizedException if stored refresh token is null', async () => {
+    const mockPayload: JwtPayload = {
+      sub: 5,
+      email: 'no-refresh@example.com',
+      nickname: 'no-refresh',
+      role: 'USER',
+    };
+
+    mockJwtVerify.mockReturnValue(mockPayload);
+    mockFindAuthRefreshUserByIdSystem.mockResolvedValue({
+      id: 5,
+      email: 'no-refresh@example.com',
+      nickname: 'no-refresh',
+      role: Role.USER,
+      isActive: true,
+      refreshToken: null,
+    });
+
+    await expect(service.execute('refresh-without-db-match')).rejects.toThrow(
+      UnauthorizedException,
+    );
+  });
+
+  it('should throw UnauthorizedException for an old refresh token', async () => {
+    const mockPayload: JwtPayload = {
+      sub: 4,
+      email: 'old@example.com',
+      nickname: 'old',
+      role: 'SUPER_ADMIN',
+    };
+
+    mockJwtVerify.mockReturnValue(mockPayload);
+    mockFindAuthRefreshUserByIdSystem.mockResolvedValue({
+      id: 4,
+      email: 'old@example.com',
+      nickname: 'old',
+      role: Role.USER,
+      isActive: true,
+      refreshToken: 'hashed-current-refresh',
+    });
+    mockComparePassword.mockResolvedValue(false);
+
+    await expect(service.execute('old-refresh-token')).rejects.toThrow(
       UnauthorizedException,
     );
   });

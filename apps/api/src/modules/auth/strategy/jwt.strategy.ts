@@ -1,11 +1,11 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy, ExtractJwt } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
 import { UsersService } from '../../users/users.service';
 import { JwtPayload } from '../dto/jwt-payload.dto';
 import { FastifyRequest } from 'fastify';
-import { AuthContext } from './../../../modules/users/proxies/serviceProxies/users-finders.proxy.service';
+import { assertUserCanAuthenticate } from '../services/authenticatable-user.policy';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -34,23 +34,18 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload) {
-    const authenticatedCaller: AuthContext = {
-      id: payload.sub,
-      role: payload.role, // já obrigatório agora que removemos o optional()
-    };
-
-    const user = await this.usersService.findUserById(
+    const user = await this.usersService.findAuthAccessUserByIdSystem(
       payload.sub,
-      authenticatedCaller,
     );
-    if (!user) {
-      throw new UnauthorizedException('User not found');
-    }
+
+    assertUserCanAuthenticate(user);
 
     return {
-      ...user,
-      role: payload.role,
+      id: user.id,
+      email: user.email,
+      nickname: user.nickname,
       sub: payload.sub,
+      role: user.role,
     };
   }
 }
