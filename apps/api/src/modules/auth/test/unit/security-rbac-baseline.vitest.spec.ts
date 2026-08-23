@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { ExecutionContext, ForbiddenException } from '@nestjs/common';
+import { ExecutionContext, ForbiddenException, Type } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Role } from '@prisma/client';
 import { describe, expect, it, vi } from 'vitest';
@@ -23,10 +23,11 @@ import { RegisterUserService } from '../../services/registerUser.service';
 function createHttpContext(
   handler: () => void,
   user?: { id: number; role: Role },
+  controller: Type<unknown> = class TestController {},
 ): ExecutionContext {
   return {
     getHandler: () => handler,
-    getClass: () => class TestController {},
+    getClass: () => controller,
     switchToHttp: () => ({
       getRequest: () => ({ user }),
     }),
@@ -226,28 +227,38 @@ describe('RTS-71 security RBAC baseline characterization', () => {
   });
 
   describe('@Roles metadata and RolesGuard behavior', () => {
-    it('RTS-73 known vulnerable baseline: @Roles stores controller metadata, but RolesGuard currently ignores class metadata', () => {
+    it('RTS-73 security regression: controller @Roles metadata is applied to handlers', () => {
       @Roles(Role.SUPER_ADMIN)
       class ControllerWithClassRoles {}
 
       const handler = () => undefined;
       const reflector = new Reflector();
       const guard = new RolesGuard(reflector);
-      const context = {
-        getHandler: () => handler,
-        getClass: () => ControllerWithClassRoles,
-        switchToHttp: () => ({
-          getRequest: () => ({ user: { id: 1, role: Role.USER } }),
-        }),
-      } as unknown as ExecutionContext;
 
       expect(Reflect.getMetadata('roles', ControllerWithClassRoles)).toEqual([
         Role.SUPER_ADMIN,
       ]);
-      expect(guard.canActivate(context)).toBe(true);
+      expect(() =>
+        guard.canActivate(
+          createHttpContext(
+            handler,
+            { id: 1, role: Role.USER },
+            ControllerWithClassRoles,
+          ),
+        ),
+      ).toThrow(ForbiddenException);
+      expect(
+        guard.canActivate(
+          createHttpContext(
+            handler,
+            { id: 2, role: Role.SUPER_ADMIN },
+            ControllerWithClassRoles,
+          ),
+        ),
+      ).toBe(true);
     });
 
-    it('RTS-73 known vulnerable baseline: @Roles method metadata is currently enforced by hierarchy threshold', () => {
+    it('RTS-73 security regression: method @Roles metadata is applied to handlers', () => {
       class ControllerWithMethodRoles {
         @Roles(Role.SUPER_ADMIN)
         handler() {
@@ -275,9 +286,94 @@ describe('RTS-71 security RBAC baseline characterization', () => {
       ).toBe(true);
     });
 
-    it('RTS-73 known vulnerable baseline: multiple roles currently use max hierarchy instead of OR semantics', () => {
+    it('RTS-73 security regression: method @Roles metadata overrides controller metadata', () => {
+      @Roles(Role.USER)
+      class ControllerWithOverrideRoles {
+        @Roles(Role.ADMIN)
+        handler() {
+          return undefined;
+        }
+      }
+
+      const guard = new RolesGuard(new Reflector());
+      const handler = Object.getOwnPropertyDescriptor(
+        ControllerWithOverrideRoles.prototype,
+        'handler',
+      )?.value as () => void;
+
+      expect(
+        guard.canActivate(
+          createHttpContext(
+            handler,
+            { id: 1, role: Role.ADMIN },
+            ControllerWithOverrideRoles,
+          ),
+        ),
+      ).toBe(true);
+      expect(() =>
+        guard.canActivate(
+          createHttpContext(
+            handler,
+            { id: 2, role: Role.USER },
+            ControllerWithOverrideRoles,
+          ),
+        ),
+      ).toThrow(ForbiddenException);
+    });
+
+    it('RTS-73 security regression: role checks use hierarchical OR semantics', () => {
+      class SupportController {
+        @Roles(Role.SUPPORT)
+        supportHandler() {
+          return undefined;
+        }
+
+        @Roles(Role.ADMIN)
+        adminHandler() {
+          return undefined;
+        }
+      }
+
+      const guard = new RolesGuard(new Reflector());
+      const supportHandler = Object.getOwnPropertyDescriptor(
+        SupportController.prototype,
+        'supportHandler',
+      )?.value as () => void;
+      const adminHandler = Object.getOwnPropertyDescriptor(
+        SupportController.prototype,
+        'adminHandler',
+      )?.value as () => void;
+
+      expect(
+        guard.canActivate(
+          createHttpContext(supportHandler, { id: 1, role: Role.SUPPORT }),
+        ),
+      ).toBe(true);
+      expect(
+        guard.canActivate(
+          createHttpContext(supportHandler, { id: 2, role: Role.ADMIN }),
+        ),
+      ).toBe(true);
+      expect(
+        guard.canActivate(
+          createHttpContext(supportHandler, { id: 3, role: Role.SUPER_ADMIN }),
+        ),
+      ).toBe(true);
+      expect(
+        guard.canActivate(
+          createHttpContext(adminHandler, { id: 4, role: Role.SUPER_ADMIN }),
+        ),
+      ).toBe(true);
+      expect(() =>
+        guard.canActivate(
+          createHttpContext(adminHandler, { id: 5, role: Role.SUPPORT }),
+        ),
+      ).toThrow(ForbiddenException);
+    });
+
+    it('RTS-73 security regression: multiple roles use OR semantics without collapsing to Math.max', () => {
       class ControllerWithMultipleRoles {
-        @Roles(Role.SUPPORT, Role.SUPER_ADMIN)
+        @Roles(Role.SUPPORT, Role.ADMIN)
         handler() {
           return undefined;
         }
@@ -291,21 +387,67 @@ describe('RTS-71 security RBAC baseline characterization', () => {
 
       expect(Reflect.getMetadata('roles', handler)).toEqual([
         Role.SUPPORT,
-        Role.SUPER_ADMIN,
+        Role.ADMIN,
       ]);
-      expect(() =>
+      expect(
         guard.canActivate(
           createHttpContext(handler, { id: 1, role: Role.SUPPORT }),
         ),
-      ).toThrow(ForbiddenException);
+      ).toBe(true);
       expect(
         guard.canActivate(
-          createHttpContext(handler, { id: 2, role: Role.SUPER_ADMIN }),
+          createHttpContext(handler, { id: 2, role: Role.ADMIN }),
         ),
       ).toBe(true);
+      expect(
+        guard.canActivate(
+          createHttpContext(handler, { id: 3, role: Role.SUPER_ADMIN }),
+        ),
+      ).toBe(true);
+      expect(() =>
+        guard.canActivate(
+          createHttpContext(handler, { id: 4, role: Role.USER }),
+        ),
+      ).toThrow(ForbiddenException);
     });
 
-    it('RTS-73 known vulnerable baseline: current hierarchy allows higher roles on USER or TEST_USER resources', () => {
+    it('RTS-73 security regression: users without any allowed role are blocked', () => {
+      class AdminResourceController {
+        @Roles(Role.ADMIN)
+        handler() {
+          return undefined;
+        }
+      }
+
+      const guard = new RolesGuard(new Reflector());
+      const handler = Object.getOwnPropertyDescriptor(
+        AdminResourceController.prototype,
+        'handler',
+      )?.value as () => void;
+
+      expect(
+        guard.canActivate(
+          createHttpContext(handler, { id: 1, role: Role.ADMIN }),
+        ),
+      ).toBe(true);
+      expect(() =>
+        guard.canActivate(
+          createHttpContext(handler, { id: 2, role: Role.SUPPORT }),
+        ),
+      ).toThrow(ForbiddenException);
+      expect(() =>
+        guard.canActivate(
+          createHttpContext(handler, { id: 3, role: Role.USER }),
+        ),
+      ).toThrow(ForbiddenException);
+      expect(() =>
+        guard.canActivate(
+          createHttpContext(handler, { id: 4, role: Role.TEST_USER }),
+        ),
+      ).toThrow(ForbiddenException);
+    });
+
+    it('RTS-73 security regression: USER and TEST_USER are equivalent lowest-level roles', () => {
       class UserResourceController {
         @Roles(Role.USER, Role.TEST_USER)
         handler() {
@@ -321,17 +463,72 @@ describe('RTS-71 security RBAC baseline characterization', () => {
 
       expect(
         guard.canActivate(
-          createHttpContext(handler, { id: 1, role: Role.SUPPORT }),
+          createHttpContext(handler, { id: 1, role: Role.USER }),
         ),
       ).toBe(true);
       expect(
         guard.canActivate(
-          createHttpContext(handler, { id: 2, role: Role.ADMIN }),
+          createHttpContext(handler, { id: 2, role: Role.TEST_USER }),
         ),
       ).toBe(true);
       expect(
         guard.canActivate(
-          createHttpContext(handler, { id: 3, role: Role.SUPER_ADMIN }),
+          createHttpContext(handler, { id: 3, role: Role.SUPPORT }),
+        ),
+      ).toBe(true);
+      expect(
+        guard.canActivate(
+          createHttpContext(handler, { id: 4, role: Role.ADMIN }),
+        ),
+      ).toBe(true);
+      expect(
+        guard.canActivate(
+          createHttpContext(handler, { id: 5, role: Role.SUPER_ADMIN }),
+        ),
+      ).toBe(true);
+    });
+
+    it('RTS-73 security regression: endpoints without @Roles preserve authenticated-route behavior', () => {
+      class ControllerWithoutRoles {
+        handler() {
+          return undefined;
+        }
+      }
+
+      const guard = new RolesGuard(new Reflector());
+      const handler = Object.getOwnPropertyDescriptor(
+        ControllerWithoutRoles.prototype,
+        'handler',
+      )?.value as () => void;
+
+      expect(
+        guard.canActivate(
+          createHttpContext(
+            handler,
+            { id: 1, role: Role.USER },
+            ControllerWithoutRoles,
+          ),
+        ),
+      ).toBe(true);
+    });
+
+    it('RTS-73 security regression: empty @Roles metadata preserves authenticated-route behavior', () => {
+      class ControllerWithEmptyRoles {
+        @Roles()
+        handler() {
+          return undefined;
+        }
+      }
+
+      const guard = new RolesGuard(new Reflector());
+      const handler = Object.getOwnPropertyDescriptor(
+        ControllerWithEmptyRoles.prototype,
+        'handler',
+      )?.value as () => void;
+
+      expect(
+        guard.canActivate(
+          createHttpContext(handler, { id: 1, role: Role.USER }),
         ),
       ).toBe(true);
     });
