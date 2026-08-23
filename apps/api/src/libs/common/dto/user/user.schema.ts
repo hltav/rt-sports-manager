@@ -14,6 +14,7 @@ export const UserSchema = z.object({
   accessToken: z.string().optional(),
   refreshToken: z.string().nullable().optional(),
   role: z.nativeEnum(Role),
+  isSystemOwner: z.boolean().optional(),
   clientData: ClientDataSchema.optional(),
   emailVerification: EmailVerificationSchema.optional(), // <- aqui!
 });

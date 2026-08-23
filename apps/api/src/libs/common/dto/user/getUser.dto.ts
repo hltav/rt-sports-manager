@@ -32,6 +32,7 @@ export const GetUserSchema = z.object({
   nickname: z.string().default(''),
   email: z.string().email(),
   role: z.nativeEnum(Role).optional(),
+  isSystemOwner: z.boolean().optional(),
   clientData: ClientDataSchema.nullable().optional(),
   refreshToken: z.string().nullable().optional(),
 });

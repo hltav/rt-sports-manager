@@ -3,10 +3,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Role } from '@prisma/client';
+import { Prisma, Role } from '@prisma/client';
 import { GetUserDTO, UpdateUserDTO } from './../../../libs';
 import { PasswordService } from './../../../libs/crypto/services/password.service';
 import { PrismaService } from './../../../libs/database';
+import { assertCanMutateAdministrativeLifecycle } from './admin-account-lifecycle.policy';
 
 @Injectable()
 export class UserUpdateService {
@@ -58,6 +59,7 @@ export class UserUpdateService {
         lastname: true,
         nickname: true,
         email: true,
+        isSystemOwner: true,
       },
     });
   }
@@ -79,18 +81,26 @@ export class UserUpdateService {
     isActive: boolean,
     currentUser: { id: number; role: Role },
   ): Promise<GetUserDTO> {
-    await this.ensureAdminCanManageUser(id, currentUser);
+    return this.prisma.$transaction(async (tx) => {
+      const targetUser = await this.ensureAdminCanManageUser(
+        id,
+        currentUser,
+        'activeState',
+        tx,
+      );
 
-    return this.prisma.user.update({
-      where: { id: Number(id) },
-      data: { isActive },
-      select: {
-        id: true,
-        firstname: true,
-        lastname: true,
-        nickname: true,
-        email: true,
-      },
+      return tx.user.update({
+        where: { id: targetUser.id },
+        data: { isActive },
+        select: {
+          id: true,
+          firstname: true,
+          lastname: true,
+          nickname: true,
+          email: true,
+          isSystemOwner: true,
+        },
+      });
     });
   }
 
@@ -99,18 +109,26 @@ export class UserUpdateService {
     role: Role,
     currentUser: { id: number; role: Role },
   ): Promise<GetUserDTO> {
-    await this.ensureAdminCanManageUser(id, currentUser);
+    return this.prisma.$transaction(async (tx) => {
+      const targetUser = await this.ensureAdminCanManageUser(
+        id,
+        currentUser,
+        'role',
+        tx,
+      );
 
-    return this.prisma.user.update({
-      where: { id: Number(id) },
-      data: { role },
-      select: {
-        id: true,
-        firstname: true,
-        lastname: true,
-        nickname: true,
-        email: true,
-      },
+      return tx.user.update({
+        where: { id: targetUser.id },
+        data: { role },
+        select: {
+          id: true,
+          firstname: true,
+          lastname: true,
+          nickname: true,
+          email: true,
+          isSystemOwner: true,
+        },
+      });
     });
   }
 
@@ -127,17 +145,16 @@ export class UserUpdateService {
   private async ensureAdminCanManageUser(
     id: number,
     currentUser: { id: number; role: Role },
+    action: 'activeState' | 'role',
+    tx: Prisma.TransactionClient | PrismaService = this.prisma,
   ) {
-    const targetUser = await this.ensureUserExists(id);
+    const targetUser = await tx.user.findUnique({
+      where: { id: Number(id) },
+    });
 
-    if (
-      currentUser.role !== Role.ADMIN &&
-      currentUser.role !== Role.SUPER_ADMIN
-    )
-      throw new ForbiddenException('Acesso restrito a administradores');
+    if (!targetUser) throw new NotFoundException('User not found!');
 
-    if (currentUser.role === Role.ADMIN && targetUser.role !== Role.USER)
-      throw new ForbiddenException('ADMIN não pode alterar este usuário');
+    assertCanMutateAdministrativeLifecycle(targetUser, currentUser, action);
 
     return targetUser;
   }

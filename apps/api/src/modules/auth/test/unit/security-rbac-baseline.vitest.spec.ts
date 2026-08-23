@@ -3,6 +3,8 @@ import { ExecutionContext, ForbiddenException, Type } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Role } from '@prisma/client';
 import { describe, expect, it, vi } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 vi.hoisted(() => {
   process.env.PASSWORD_PEPPER =
@@ -13,6 +15,7 @@ import { Roles } from '../../../../libs/common/decorator/roles.decorator';
 import { RolesGuard } from '../../../../libs/common/guards/roles.guard';
 import { CreateUserSchema } from '../../../../libs/common/dto/user/createUser.dto';
 import { UpdateUserSchema } from '../../../../libs/common/dto/user/updateUser.dto';
+import { ChangeUserRoleSchema } from '../../../admin/schemas/userRole.schema';
 import { CryptoService } from '../../../../libs/crypto/services/crypto.service';
 import type { PasswordService } from '../../../../libs/crypto/services/password.service';
 import { PrismaService } from '../../../../libs/database/prisma';
@@ -34,6 +37,15 @@ function createHttpContext(
   } as unknown as ExecutionContext;
 }
 
+function withMockTransaction<T extends object>(client: T) {
+  return {
+    ...client,
+    $transaction: vi.fn(<R>(callback: (tx: T) => R | Promise<R>) =>
+      callback(client),
+    ),
+  };
+}
+
 describe('RTS-71 security RBAC baseline characterization', () => {
   describe('public user DTOs', () => {
     it('RTS-72 security regression: public registration DTO rejects administrative role', () => {
@@ -49,6 +61,19 @@ describe('RTS-71 security RBAC baseline characterization', () => {
       expect(parsed.success).toBe(false);
     });
 
+    it('RTS-74 security regression: public registration DTO rejects system owner marker', () => {
+      const parsed = CreateUserSchema.safeParse({
+        firstname: 'Ada',
+        lastname: 'Lovelace',
+        nickname: 'ada-owner',
+        email: 'ada-owner@example.com',
+        password: 'secret123',
+        isSystemOwner: true,
+      });
+
+      expect(parsed.success).toBe(false);
+    });
+
     it('RTS-72 security regression: common update DTO rejects role, isActive and refreshToken', () => {
       const parsed = UpdateUserSchema.safeParse({
         role: Role.SUPER_ADMIN,
@@ -57,6 +82,21 @@ describe('RTS-71 security RBAC baseline characterization', () => {
       });
 
       expect(parsed.success).toBe(false);
+    });
+
+    it('RTS-74 security regression: write DTOs reject system owner marker', () => {
+      expect(
+        UpdateUserSchema.safeParse({
+          firstname: 'Grace',
+          isSystemOwner: true,
+        }).success,
+      ).toBe(false);
+      expect(
+        ChangeUserRoleSchema.safeParse({
+          role: Role.SUPER_ADMIN,
+          isSystemOwner: true,
+        }).success,
+      ).toBe(false);
     });
   });
 
@@ -192,7 +232,113 @@ describe('RTS-71 security RBAC baseline characterization', () => {
       });
     });
 
-    it('RTS-74 missing protected-owner baseline: regular SUPER_ADMIN can currently demote another SUPER_ADMIN', async () => {
+    it('RTS-74 security regression: regular SUPER_ADMIN cannot demote a protected owner', async () => {
+      const { UserUpdateService } =
+        await import('../../../users/services/update-users.service');
+      const prisma = withMockTransaction({
+        user: {
+          findUnique: vi.fn().mockResolvedValue({
+            id: 1,
+            role: Role.SUPER_ADMIN,
+            isSystemOwner: true,
+          }),
+          update: vi.fn(),
+        },
+      });
+      const service = new UserUpdateService(
+        prisma as unknown as PrismaService,
+        { hash: vi.fn() } as unknown as PasswordService,
+      );
+
+      await expect(
+        service.updateRole(1, Role.USER, { id: 2, role: Role.SUPER_ADMIN }),
+      ).rejects.toThrow(ForbiddenException);
+
+      expect(prisma.user.update).not.toHaveBeenCalled();
+    });
+
+    it('RTS-74 security regression: protected owner cannot demote own account', async () => {
+      const { UserUpdateService } =
+        await import('../../../users/services/update-users.service');
+      const prisma = withMockTransaction({
+        user: {
+          findUnique: vi.fn().mockResolvedValue({
+            id: 1,
+            role: Role.SUPER_ADMIN,
+            isSystemOwner: true,
+          }),
+          update: vi.fn(),
+        },
+      });
+      const service = new UserUpdateService(
+        prisma as unknown as PrismaService,
+        { hash: vi.fn() } as unknown as PasswordService,
+      );
+
+      await expect(
+        service.updateRole(1, Role.ADMIN, { id: 1, role: Role.SUPER_ADMIN }),
+      ).rejects.toThrow(ForbiddenException);
+
+      expect(prisma.user.update).not.toHaveBeenCalled();
+    });
+
+    it('RTS-74 security regression: regular SUPER_ADMIN cannot deactivate a protected owner', async () => {
+      const { UserUpdateService } =
+        await import('../../../users/services/update-users.service');
+      const prisma = withMockTransaction({
+        user: {
+          findUnique: vi.fn().mockResolvedValue({
+            id: 1,
+            role: Role.SUPER_ADMIN,
+            isSystemOwner: true,
+          }),
+          update: vi.fn(),
+        },
+      });
+      const service = new UserUpdateService(
+        prisma as unknown as PrismaService,
+        { hash: vi.fn() } as unknown as PasswordService,
+      );
+
+      await expect(
+        service.updateActiveState(1, false, {
+          id: 2,
+          role: Role.SUPER_ADMIN,
+        }),
+      ).rejects.toThrow(ForbiddenException);
+
+      expect(prisma.user.update).not.toHaveBeenCalled();
+    });
+
+    it('RTS-74 security regression: protected owner cannot deactivate own account', async () => {
+      const { UserUpdateService } =
+        await import('../../../users/services/update-users.service');
+      const prisma = withMockTransaction({
+        user: {
+          findUnique: vi.fn().mockResolvedValue({
+            id: 1,
+            role: Role.SUPER_ADMIN,
+            isSystemOwner: true,
+          }),
+          update: vi.fn(),
+        },
+      });
+      const service = new UserUpdateService(
+        prisma as unknown as PrismaService,
+        { hash: vi.fn() } as unknown as PasswordService,
+      );
+
+      await expect(
+        service.updateActiveState(1, false, {
+          id: 1,
+          role: Role.SUPER_ADMIN,
+        }),
+      ).rejects.toThrow(ForbiddenException);
+
+      expect(prisma.user.update).not.toHaveBeenCalled();
+    });
+
+    it('RTS-74 security regression: protected owner can update own safe profile fields only', async () => {
       const { UserUpdateService } =
         await import('../../../users/services/update-users.service');
       const prisma = {
@@ -200,13 +346,15 @@ describe('RTS-71 security RBAC baseline characterization', () => {
           findUnique: vi.fn().mockResolvedValue({
             id: 1,
             role: Role.SUPER_ADMIN,
+            isSystemOwner: true,
           }),
           update: vi.fn().mockResolvedValue({
             id: 1,
-            firstname: 'Owner',
-            lastname: 'User',
+            firstname: 'Safe',
+            lastname: 'Owner',
             nickname: 'owner',
             email: 'owner@example.com',
+            isSystemOwner: true,
           }),
         },
       };
@@ -215,13 +363,185 @@ describe('RTS-71 security RBAC baseline characterization', () => {
         { hash: vi.fn() } as unknown as PasswordService,
       );
 
-      await service.updateRole(1, Role.USER, { id: 2, role: Role.SUPER_ADMIN });
+      await service.update(
+        1,
+        {
+          firstname: 'Safe',
+          isSystemOwner: false,
+        } as never,
+        { id: 1, role: Role.SUPER_ADMIN },
+      );
 
       expect(prisma.user.update).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 1 },
-          data: { role: Role.USER },
+          data: { firstname: 'Safe' },
         }),
+      );
+    });
+
+    it('RTS-74 security regression: regular SUPER_ADMIN cannot delete a protected owner', async () => {
+      const { UserDeleteService } =
+        await import('../../../users/services/delete-users.service');
+      const prisma = withMockTransaction({
+        user: {
+          findUnique: vi.fn().mockResolvedValue({
+            id: 1,
+            firstname: 'Owner',
+            lastname: 'User',
+            nickname: 'owner',
+            email: 'owner@example.com',
+            password: 'hashed-password',
+            role: Role.SUPER_ADMIN,
+            isSystemOwner: true,
+          }),
+          count: vi.fn(),
+          delete: vi.fn(),
+        },
+        emailVerification: {
+          deleteMany: vi.fn(),
+        },
+      });
+      const service = new UserDeleteService(prisma as unknown as PrismaService);
+
+      await expect(
+        service.delete(1, { id: 2, role: Role.SUPER_ADMIN }),
+      ).rejects.toThrow(ForbiddenException);
+
+      expect(prisma.user.delete).not.toHaveBeenCalled();
+    });
+
+    it('RTS-74 security regression: protected owner cannot delete own account', async () => {
+      const { UserDeleteService } =
+        await import('../../../users/services/delete-users.service');
+      const prisma = withMockTransaction({
+        user: {
+          findUnique: vi.fn().mockResolvedValue({
+            id: 1,
+            firstname: 'Owner',
+            lastname: 'User',
+            nickname: 'owner',
+            email: 'owner@example.com',
+            password: 'hashed-password',
+            role: Role.SUPER_ADMIN,
+            isSystemOwner: true,
+          }),
+          count: vi.fn(),
+          delete: vi.fn(),
+        },
+        emailVerification: {
+          deleteMany: vi.fn(),
+        },
+      });
+      const service = new UserDeleteService(prisma as unknown as PrismaService);
+
+      await expect(
+        service.delete(1, { id: 1, role: Role.SUPER_ADMIN }),
+      ).rejects.toThrow(ForbiddenException);
+
+      expect(prisma.user.delete).not.toHaveBeenCalled();
+    });
+
+    it('RTS-74 security regression: protected owner can administer a common account', async () => {
+      const { UserUpdateService } =
+        await import('../../../users/services/update-users.service');
+      const prisma = withMockTransaction({
+        user: {
+          findUnique: vi.fn().mockResolvedValue({
+            id: 2,
+            role: Role.USER,
+            isSystemOwner: false,
+          }),
+          update: vi.fn().mockResolvedValue({
+            id: 2,
+            firstname: 'Common',
+            lastname: 'User',
+            nickname: 'common',
+            email: 'common@example.com',
+            isSystemOwner: false,
+          }),
+        },
+      });
+      const service = new UserUpdateService(
+        prisma as unknown as PrismaService,
+        { hash: vi.fn() } as unknown as PasswordService,
+      );
+
+      await service.updateRole(2, Role.ADMIN, {
+        id: 1,
+        role: Role.SUPER_ADMIN,
+      });
+
+      expect(prisma.user.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 2 },
+          data: { role: Role.ADMIN },
+        }),
+      );
+    });
+
+    it('RTS-74 security regression: regular SUPER_ADMIN still administers non-protected accounts', async () => {
+      const { UserUpdateService } =
+        await import('../../../users/services/update-users.service');
+      const prisma = withMockTransaction({
+        user: {
+          findUnique: vi.fn().mockResolvedValue({
+            id: 3,
+            role: Role.USER,
+            isSystemOwner: false,
+          }),
+          update: vi.fn().mockResolvedValue({
+            id: 3,
+            firstname: 'Common',
+            lastname: 'User',
+            nickname: 'common',
+            email: 'common@example.com',
+            isSystemOwner: false,
+          }),
+        },
+      });
+      const service = new UserUpdateService(
+        prisma as unknown as PrismaService,
+        { hash: vi.fn() } as unknown as PasswordService,
+      );
+
+      await service.updateActiveState(3, false, {
+        id: 2,
+        role: Role.SUPER_ADMIN,
+      });
+
+      expect(prisma.user.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 3 },
+          data: { isActive: false },
+        }),
+      );
+    });
+
+    it('RTS-74 security regression: database migration restricts owner to active SUPER_ADMIN', () => {
+      const workspaceMigrationPath = join(
+        process.cwd(),
+        'prisma/migrations/20260823131000_add_system_owner_to_users/migration.sql',
+      );
+      const rootMigrationPath = join(
+        process.cwd(),
+        'apps/api/prisma/migrations/20260823131000_add_system_owner_to_users/migration.sql',
+      );
+      const migration = readFileSync(
+        existsSync(workspaceMigrationPath)
+          ? workspaceMigrationPath
+          : rootMigrationPath,
+        'utf8',
+      );
+
+      expect(migration).toContain(
+        '"isSystemOwner" BOOLEAN NOT NULL DEFAULT false',
+      );
+      expect(migration).toContain('"role" = \'SUPER_ADMIN\'');
+      expect(migration).toContain('"isActive" = true');
+      expect(migration).not.toMatch(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i);
+      expect(migration).not.toMatch(
+        /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
       );
     });
   });
