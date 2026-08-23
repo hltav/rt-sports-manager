@@ -84,14 +84,24 @@
 
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { Test, TestingModule } from '@nestjs/testing';
+import { FastifyReply } from 'fastify';
 import { AuthController } from './../../auth.controller';
 import { AuthService } from './../../auth.service';
 import { AuthCookieService } from './../../services/authCookies.service';
 
 describe('AuthController', () => {
   let controller: AuthController;
+  let signInMock: jest.MockedFunction<AuthService['signIn']>;
+  let refreshTokenMock: jest.MockedFunction<AuthService['refreshToken']>;
+  let setAuthCookiesMock: jest.Mock;
+  let sendMock: jest.Mock;
+  let reply: FastifyReply;
 
   beforeEach(async () => {
+    signInMock = jest.fn<AuthService['signIn']>();
+    refreshTokenMock = jest.fn<AuthService['refreshToken']>();
+    setAuthCookiesMock = jest.fn();
+
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AuthController],
       providers: [
@@ -99,20 +109,20 @@ describe('AuthController', () => {
           provide: AuthService,
           useValue: {
             register: jest.fn(),
-            signIn: jest.fn(),
+            signIn: signInMock,
             signInVerify: jest.fn(),
             signOut: jest.fn(),
             confirmeEmail: jest.fn(),
             resendConfirmeEmail: jest.fn(),
             forgotPassword: jest.fn(),
             resetPassword: jest.fn(),
-            refreshToken: jest.fn(),
+            refreshToken: refreshTokenMock,
           },
         },
         {
           provide: AuthCookieService,
           useValue: {
-            setAuthCookies: jest.fn(),
+            setAuthCookies: setAuthCookiesMock,
             clearAuthCookies: jest.fn(),
           },
         },
@@ -120,9 +130,65 @@ describe('AuthController', () => {
     }).compile();
 
     controller = module.get<AuthController>(AuthController);
+    sendMock = jest.fn();
+    reply = { send: sendMock } as unknown as FastifyReply;
   });
 
   it('should be defined', () => {
     expect(controller).toBeDefined();
+  });
+
+  it('should set auth cookies and omit refresh token from login response body', async () => {
+    signInMock.mockResolvedValue({
+      accessToken: 'access-token-value',
+      refreshToken: 'refresh-token-value',
+      user: {
+        id: 1,
+        email: 'user@example.com',
+        role: 'USER',
+      },
+    } as Awaited<ReturnType<AuthService['signIn']>>);
+
+    await controller.login(
+      'user@example.com',
+      'secret',
+      {} as Parameters<AuthController['login']>[2],
+      reply,
+    );
+
+    expect(setAuthCookiesMock).toHaveBeenCalledWith(reply, {
+      accessToken: 'access-token-value',
+      refreshToken: 'refresh-token-value',
+    });
+    expect(sendMock).toHaveBeenCalledWith({
+      accessToken: 'access-token-value',
+      user: { id: 1, email: 'user@example.com', role: 'USER' },
+    });
+    expect(sendMock.mock.calls[0]?.[0]).not.toHaveProperty('refreshToken');
+  });
+
+  it('should refresh auth cookies without returning tokens in response body', async () => {
+    refreshTokenMock.mockResolvedValue({
+      accessToken: 'new-access-token',
+      refreshToken: 'new-refresh-token',
+    });
+
+    await controller.refresh(
+      {
+        cookies: { refresh_token: 'old-refresh-token' },
+      } as unknown as Parameters<AuthController['refresh']>[0],
+      reply,
+    );
+
+    expect(refreshTokenMock).toHaveBeenCalledWith('old-refresh-token');
+    expect(setAuthCookiesMock).toHaveBeenCalledWith(reply, {
+      accessToken: 'new-access-token',
+      refreshToken: 'new-refresh-token',
+    });
+    expect(sendMock).toHaveBeenCalledWith({
+      message: 'Token renovado com sucesso',
+    });
+    expect(sendMock.mock.calls[0]?.[0]).not.toHaveProperty('refreshToken');
+    expect(sendMock.mock.calls[0]?.[0]).not.toHaveProperty('accessToken');
   });
 });

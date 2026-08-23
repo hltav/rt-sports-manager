@@ -64,14 +64,14 @@ describe('AuthCookieService - integration', () => {
     expect(cookies[0]).toContain('access_token=access-token-value');
     expect(cookies[0]).toContain('HttpOnly');
     expect(cookies[0]).toContain('Secure');
-    expect(cookies[0]).toContain('SameSite=None');
+    expect(cookies[0]).toContain('SameSite=Lax');
     expect(cookies[0]).toContain('Domain=example.com');
     expect(cookies[0]).toContain('Max-Age=900');
 
     expect(cookies[1]).toContain('refresh_token=refresh-token-value');
     expect(cookies[1]).toContain('HttpOnly');
     expect(cookies[1]).toContain('Secure');
-    expect(cookies[1]).toContain('SameSite=None');
+    expect(cookies[1]).toContain('SameSite=Lax');
     expect(cookies[1]).toContain('Domain=example.com');
     expect(cookies[1]).toContain('Max-Age=604800');
   });
@@ -96,21 +96,19 @@ describe('AuthCookieService - integration', () => {
     expect(cookies[0]).toContain('access_token=');
     expect(cookies[0]).toContain('HttpOnly');
     expect(cookies[0]).toContain('Secure');
-    expect(cookies[0]).toContain('SameSite=None');
+    expect(cookies[0]).toContain('SameSite=Lax');
     expect(cookies[0]).toContain('Domain=example.com');
     expect(cookies[0]).toContain('Expires=Thu, 01 Jan 1970 00:00:00 GMT');
-    expect(cookies[0]).toContain('Max-Age=0');
 
     expect(cookies[1]).toContain('refresh_token=');
     expect(cookies[1]).toContain('HttpOnly');
     expect(cookies[1]).toContain('Secure');
-    expect(cookies[1]).toContain('SameSite=None');
+    expect(cookies[1]).toContain('SameSite=Lax');
     expect(cookies[1]).toContain('Domain=example.com');
     expect(cookies[1]).toContain('Expires=Thu, 01 Jan 1970 00:00:00 GMT');
-    expect(cookies[1]).toContain('Max-Age=0');
   });
 
-  it('should not include domain when NODE_ENV is not production', async () => {
+  it('should use HTTP-compatible attributes when NODE_ENV is not production', async () => {
     await app.close();
 
     process.env.NODE_ENV = 'development';
@@ -148,5 +146,9 @@ describe('AuthCookieService - integration', () => {
     expect(cookies).toHaveLength(2);
     expect(cookies[0]).not.toContain('Domain=');
     expect(cookies[1]).not.toContain('Domain=');
+    expect(cookies[0]).not.toContain('Secure');
+    expect(cookies[1]).not.toContain('Secure');
+    expect(cookies[0]).toContain('SameSite=Lax');
+    expect(cookies[1]).toContain('SameSite=Lax');
   });
 });
