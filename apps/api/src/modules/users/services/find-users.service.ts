@@ -89,6 +89,7 @@ export class UserFindService {
         nickname: true,
         email: true,
         role: true,
+        isSystemOwner: true,
         clientData: { include: { address: true } },
       },
     });
@@ -109,6 +110,7 @@ export class UserFindService {
         nickname: true,
         email: true,
         role: true,
+        isSystemOwner: true,
         clientData: { include: { address: true } },
       },
     });
