@@ -1,4 +1,5 @@
 import { ConflictException, Injectable } from '@nestjs/common';
+import { Role } from '@prisma/client';
 import { PrismaService } from '../../../libs/database/prisma';
 import { CreateUserDTO, GetUserDTO } from '../../../libs/common/dto/user';
 import { CryptoService } from '../../../libs/crypto/services/crypto.service';
@@ -39,20 +40,16 @@ export class RegisterUserService {
     const emailToSend = createUser.email;
     const nameToSend = createUser.firstname;
 
-    const encryptedUserData = {
-      email: this.encryptionService.encrypt(createUser.email),
-      firstname: this.encryptionService.encrypt(createUser.firstname),
-      lastname: this.encryptionService.encrypt(createUser.lastname),
-      nickname: this.encryptionService.encrypt(createUser.nickname),
-      role: createUser.role || 'USER',
-    };
-
     const hashedPassword = await this.crypto.hashPassword(createUser.password);
 
     const newUser = await this.prisma.user.create({
       data: {
-        ...encryptedUserData,
+        email: this.encryptionService.encrypt(createUser.email),
+        firstname: this.encryptionService.encrypt(createUser.firstname),
+        lastname: this.encryptionService.encrypt(createUser.lastname),
+        nickname: this.encryptionService.encrypt(createUser.nickname),
         password: hashedPassword,
+        role: Role.USER,
         searchableEmailHash,
       },
       select: {

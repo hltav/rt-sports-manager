@@ -4,6 +4,7 @@ import { SignInService } from '../../services';
 import { CryptoService } from './../../../../libs/crypto/services/crypto.service';
 import { UsersService } from './../../../../modules/users/users.service';
 import { JwtPayload } from '../../dto/jwt-payload.dto';
+import { EncryptionService } from './../../../../libs/EncryptedData/services/encryptedData.service';
 
 describe('SignInService - Unit', () => {
   let service: SignInService;
@@ -17,8 +18,8 @@ describe('SignInService - Unit', () => {
         {
           provide: UsersService,
           useValue: {
-            findOneByEmail: jest.fn(),
-            update: jest.fn(),
+            findOneByEmailSystem: jest.fn(),
+            updateRefreshToken: jest.fn(),
           },
         },
         {
@@ -27,6 +28,15 @@ describe('SignInService - Unit', () => {
             comparePassword: jest.fn(),
             hashPassword: jest.fn(),
             signJwt: jest.fn((payload: JwtPayload) => 'token-' + payload.sub),
+          },
+        },
+        {
+          provide: EncryptionService,
+          useValue: {
+            generateSearchableHash: jest.fn((value: string) => `hash:${value}`),
+            decrypt: jest.fn((value: string) =>
+              value.replace(/^encrypted:/, ''),
+            ),
           },
         },
       ],
@@ -38,13 +48,14 @@ describe('SignInService - Unit', () => {
   });
 
   it('should sign in successfully with correct credentials', async () => {
-    (usersService.findOneByEmail as jest.Mock).mockResolvedValue({
+    (usersService.findOneByEmailSystem as jest.Mock).mockResolvedValue({
       id: 1,
-      email: 'test@example.com',
+      email: 'encrypted:test@example.com',
+      searchableEmailHash: 'hash:test@example.com',
       password: 'hashed-password',
-      firstname: 'Test',
-      lastname: 'User',
-      nickname: 'testuser',
+      firstname: 'encrypted:Test',
+      lastname: 'encrypted:User',
+      nickname: 'encrypted:testuser',
       role: 'USER',
       clientData: null,
     });
@@ -59,17 +70,21 @@ describe('SignInService - Unit', () => {
     expect(result.refreshToken).toBe('token-1');
     expect(result.user.email).toBe('test@example.com');
     // eslint-disable-next-line @typescript-eslint/unbound-method
-    expect(usersService.update).toHaveBeenCalled();
+    expect(usersService.updateRefreshToken).toHaveBeenCalledWith(
+      1,
+      'hashed-refresh',
+    );
   });
 
   it('should throw UnauthorizedException for incorrect password', async () => {
-    (usersService.findOneByEmail as jest.Mock).mockResolvedValue({
+    (usersService.findOneByEmailSystem as jest.Mock).mockResolvedValue({
       id: 1,
-      email: 'test@example.com',
+      email: 'encrypted:test@example.com',
+      searchableEmailHash: 'hash:test@example.com',
       password: 'hashed-password',
-      firstname: 'Test',
-      lastname: 'User',
-      nickname: 'testuser',
+      firstname: 'encrypted:Test',
+      lastname: 'encrypted:User',
+      nickname: 'encrypted:testuser',
       role: 'USER',
       clientData: null,
     });
@@ -81,7 +96,7 @@ describe('SignInService - Unit', () => {
   });
 
   it('should throw UnauthorizedException for non-existing email', async () => {
-    (usersService.findOneByEmail as jest.Mock).mockResolvedValue(null);
+    (usersService.findOneByEmailSystem as jest.Mock).mockResolvedValue(null);
 
     await expect(
       service.execute('nouser@example.com', 'password'),
@@ -89,13 +104,14 @@ describe('SignInService - Unit', () => {
   });
 
   it('should throw UnauthorizedException for user without password', async () => {
-    (usersService.findOneByEmail as jest.Mock).mockResolvedValue({
+    (usersService.findOneByEmailSystem as jest.Mock).mockResolvedValue({
       id: 1,
-      email: 'test@example.com',
+      email: 'encrypted:test@example.com',
+      searchableEmailHash: 'hash:test@example.com',
       password: '',
-      firstname: 'Test',
-      lastname: 'User',
-      nickname: 'testuser',
+      firstname: 'encrypted:Test',
+      lastname: 'encrypted:User',
+      nickname: 'encrypted:testuser',
       role: 'USER',
       clientData: null,
     });

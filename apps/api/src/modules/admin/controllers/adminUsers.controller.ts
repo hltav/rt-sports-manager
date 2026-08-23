@@ -10,6 +10,7 @@ import {
   ParseIntPipe,
   Query,
   Put,
+  UsePipes,
 } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import {
@@ -18,10 +19,12 @@ import {
   Roles,
   GetUserDTO,
   UpdateUserDTO,
+  UpdateUserSchema,
 } from './../../../libs';
 import { AdminUsersService } from '../services/adminUsers.service';
 import { ChangeUserRoleDto } from '../schemas/userRole.schema';
 import { Request } from './../../../libs/common/interface/request.interface';
+import { ZodValidationPipe } from './../../../libs/utils/zodValidation.pipe';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(Role.ADMIN)
@@ -51,6 +54,7 @@ export class AdminUsersController {
 
   @Put(':id')
   @Roles(Role.SUPER_ADMIN, Role.ADMIN, Role.USER)
+  @UsePipes(new ZodValidationPipe(UpdateUserSchema))
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateUser: Partial<UpdateUserDTO>,

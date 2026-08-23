@@ -76,7 +76,10 @@ describe('RefreshTokenService - Unit', () => {
     expect(tokens.accessToken).toBe('signed-1');
     expect(tokens.refreshToken).toBe('signed-1');
     expect(mockJwtVerify).toHaveBeenCalledWith('valid-refresh-token');
-    expect(mockFindUserById).toHaveBeenCalledWith(1);
+    expect(mockFindUserById).toHaveBeenCalledWith(1, {
+      id: 1,
+      role: Role.USER,
+    });
   });
 
   it('should throw UnauthorizedException for invalid token', async () => {

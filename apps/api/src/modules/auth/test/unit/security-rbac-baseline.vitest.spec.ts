@@ -35,8 +35,8 @@ function createHttpContext(
 
 describe('RTS-71 security RBAC baseline characterization', () => {
   describe('public user DTOs', () => {
-    it('RTS-72 known vulnerable baseline: public registration DTO currently accepts administrative role', () => {
-      const parsed = CreateUserSchema.parse({
+    it('RTS-72 security regression: public registration DTO rejects administrative role', () => {
+      const parsed = CreateUserSchema.safeParse({
         firstname: 'Ada',
         lastname: 'Lovelace',
         nickname: 'ada-admin',
@@ -45,26 +45,22 @@ describe('RTS-71 security RBAC baseline characterization', () => {
         role: Role.ADMIN,
       });
 
-      expect(parsed.role).toBe(Role.ADMIN);
+      expect(parsed.success).toBe(false);
     });
 
-    it('RTS-72 known vulnerable baseline: common update DTO currently accepts role, isActive and refreshToken', () => {
-      const parsed = UpdateUserSchema.parse({
+    it('RTS-72 security regression: common update DTO rejects role, isActive and refreshToken', () => {
+      const parsed = UpdateUserSchema.safeParse({
         role: Role.SUPER_ADMIN,
         isActive: false,
         refreshToken: 'attacker-controlled-token',
       });
 
-      expect(parsed).toMatchObject({
-        role: Role.SUPER_ADMIN,
-        isActive: false,
-        refreshToken: 'attacker-controlled-token',
-      });
+      expect(parsed.success).toBe(false);
     });
   });
 
   describe('registration and update services', () => {
-    it('RTS-72 known vulnerable baseline: public registration currently persists caller-supplied administrative role', async () => {
+    it('RTS-72 security regression: public registration persists USER despite caller-supplied administrative role', async () => {
       const prisma = {
         user: {
           findUnique: vi.fn().mockResolvedValue(null),
@@ -74,7 +70,7 @@ describe('RTS-71 security RBAC baseline characterization', () => {
             lastname: 'encrypted:Lovelace',
             nickname: 'encrypted:ada-admin',
             email: 'encrypted:ada@example.com',
-            role: Role.ADMIN,
+            role: Role.USER,
             createdAt: new Date('2026-01-01T00:00:00.000Z'),
             updatedAt: new Date('2026-01-01T00:00:00.000Z'),
           }),
@@ -110,17 +106,22 @@ describe('RTS-71 security RBAC baseline characterization', () => {
         email: 'ada@example.com',
         password: 'secret123',
         role: Role.ADMIN,
-      });
+        refreshToken: 'attacker-controlled-token',
+      } as never);
 
       const createCalls = prisma.user.create.mock.calls as unknown as Array<
-        [{ data: { role?: Role } }]
+        [{ data: { role: Role } }]
       >;
 
-      expect(createCalls[0][0].data.role).toBe(Role.ADMIN);
-      expect(result.role).toBe(Role.ADMIN);
+      expect(createCalls[0][0].data).not.toHaveProperty(
+        'refreshToken',
+        'attacker-controlled-token',
+      );
+      expect(createCalls[0][0].data.role).toBe(Role.USER);
+      expect(result.role).toBe(Role.USER);
     });
 
-    it('RTS-72 known vulnerable baseline: self update currently passes role, isActive and refreshToken through', async () => {
+    it('RTS-72 security regression: self update does not pass role, isActive or refreshToken through', async () => {
       const { UserUpdateService } =
         await import('../../../users/services/update-users.service');
       const prisma = {
@@ -146,22 +147,48 @@ describe('RTS-71 security RBAC baseline characterization', () => {
       await service.update(
         10,
         {
+          firstname: 'Grace',
           role: Role.SUPER_ADMIN,
           isActive: false,
           refreshToken: 'attacker-controlled-token',
-        },
+        } as never,
         { id: 10, role: Role.USER },
       );
 
       expect(prisma.user.update).toHaveBeenCalledWith(
         expect.objectContaining({
           data: {
-            role: Role.SUPER_ADMIN,
-            isActive: false,
-            refreshToken: 'attacker-controlled-token',
+            firstname: 'Grace',
           },
         }),
       );
+    });
+
+    it('RTS-72 security regression: refresh token updates use an internal command', async () => {
+      const { UserUpdateService } =
+        await import('../../../users/services/update-users.service');
+      const prisma = {
+        user: {
+          findUnique: vi.fn().mockResolvedValue({
+            id: 10,
+            role: Role.USER,
+          }),
+          update: vi.fn().mockResolvedValue({
+            id: 10,
+          }),
+        },
+      };
+      const service = new UserUpdateService(
+        prisma as unknown as PrismaService,
+        { hash: vi.fn() } as unknown as PasswordService,
+      );
+
+      await service.updateRefreshToken(10, 'hashed-refresh-token');
+
+      expect(prisma.user.update).toHaveBeenCalledWith({
+        where: { id: 10 },
+        data: { refreshToken: 'hashed-refresh-token' },
+      });
     });
 
     it('RTS-74 missing protected-owner baseline: regular SUPER_ADMIN can currently demote another SUPER_ADMIN', async () => {
@@ -187,11 +214,7 @@ describe('RTS-71 security RBAC baseline characterization', () => {
         { hash: vi.fn() } as unknown as PasswordService,
       );
 
-      await service.update(
-        1,
-        { role: Role.USER },
-        { id: 2, role: Role.SUPER_ADMIN },
-      );
+      await service.updateRole(1, Role.USER, { id: 2, role: Role.SUPER_ADMIN });
 
       expect(prisma.user.update).toHaveBeenCalledWith(
         expect.objectContaining({
