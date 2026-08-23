@@ -2,13 +2,16 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../../users/users.service';
 import { JwtPayload, JwtPayloadSchema } from '../dto/jwt-payload.dto';
-import { AuthContext } from './../../../modules/users/proxies/serviceProxies/users-finders.proxy.service';
+import { CryptoService } from '../../../libs/crypto/services/crypto.service';
+import type { AuthRefreshUserRecord } from '../../users/services/find-users.service';
+import { assertUserCanAuthenticate } from './authenticatable-user.policy';
 
 @Injectable()
 export class RefreshTokenService {
   constructor(
     private readonly jwtService: JwtService,
     private readonly usersService: UsersService,
+    private readonly crypto: CryptoService,
   ) {}
 
   async execute(
@@ -17,18 +20,21 @@ export class RefreshTokenService {
     try {
       const payload = this.jwtService.verify<JwtPayload>(refreshToken);
 
-      // Caller derivado do próprio payload do refresh token
-      const authenticatedCaller: AuthContext = {
-        id: payload.sub,
-        role: payload.role,
-      };
+      const user: AuthRefreshUserRecord | null =
+        await this.usersService.findAuthRefreshUserByIdSystem(payload.sub);
 
-      const user = await this.usersService.findUserById(
-        payload.sub,
-        authenticatedCaller,
+      assertUserCanAuthenticate(user, 'Invalid refresh token');
+
+      if (!user.refreshToken) {
+        throw new UnauthorizedException('Invalid refresh token');
+      }
+
+      const isRefreshTokenCurrent = await this.crypto.comparePassword(
+        refreshToken,
+        user.refreshToken,
       );
 
-      if (!user) {
+      if (!isRefreshTokenCurrent) {
         throw new UnauthorizedException('Invalid refresh token');
       }
 
@@ -49,6 +55,11 @@ export class RefreshTokenService {
       const newRefreshToken = this.jwtService.sign(parsed.data, {
         expiresIn: '7d',
       });
+
+      const hashedRefreshToken =
+        await this.crypto.hashPassword(newRefreshToken);
+
+      await this.usersService.updateRefreshToken(user.id, hashedRefreshToken);
 
       return { accessToken, refreshToken: newRefreshToken };
     } catch {

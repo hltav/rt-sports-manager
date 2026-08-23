@@ -7,6 +7,11 @@ import {
   UserUpdateService,
 } from './services';
 import { AuthContext } from './proxies/serviceProxies';
+import type {
+  AuthAccessUserRecord,
+  AuthRefreshUserRecord,
+  AuthSignInUserRecord,
+} from './services/find-users.service';
 
 @Injectable()
 export class UsersService {
@@ -27,6 +32,18 @@ export class UsersService {
     return this.userFindService.findUserById(id, currentUser);
   }
 
+  async findAuthAccessUserByIdSystem(
+    id: number,
+  ): Promise<AuthAccessUserRecord | null> {
+    return this.userFindService.findAuthAccessUserByIdSystem(id);
+  }
+
+  async findAuthRefreshUserByIdSystem(
+    id: number,
+  ): Promise<AuthRefreshUserRecord | null> {
+    return this.userFindService.findAuthRefreshUserByIdSystem(id);
+  }
+
   async findOneByEmail(
     email: string,
     currentUser: AuthContext,
@@ -36,7 +53,7 @@ export class UsersService {
 
   async findOneByEmailSystem(
     email: string,
-  ): Promise<UserWithClientData | null> {
+  ): Promise<AuthSignInUserRecord | null> {
     return this.userFindService.findOneByEmailSystem(email);
   }
 

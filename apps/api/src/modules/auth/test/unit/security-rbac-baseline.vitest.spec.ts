@@ -475,7 +475,7 @@ describe('RTS-71 security RBAC baseline characterization', () => {
       expect(prisma.user.update).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 2 },
-          data: { role: Role.ADMIN },
+          data: { role: Role.ADMIN, refreshToken: null },
         }),
       );
     });
@@ -513,7 +513,7 @@ describe('RTS-71 security RBAC baseline characterization', () => {
       expect(prisma.user.update).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 3 },
-          data: { isActive: false },
+          data: { isActive: false, refreshToken: null },
         }),
       );
     });

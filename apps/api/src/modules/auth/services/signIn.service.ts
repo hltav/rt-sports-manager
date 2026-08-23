@@ -4,6 +4,7 @@ import { UsersService } from '../../users/users.service';
 import { GetUserDTO } from '../../../libs/common/dto/user';
 import { JwtPayload } from '../dto/jwt-payload.dto';
 import { EncryptionService } from '../../../libs/EncryptedData/services/encryptedData.service';
+import { assertUserCanAuthenticate } from './authenticatable-user.policy';
 
 @Injectable()
 export class SignInService {
@@ -28,9 +29,7 @@ export class SignInService {
     // 1. Busca interna — sem AuthContext, operação de sistema
     const userInDb = await this.usersService.findOneByEmailSystem(email);
 
-    if (!userInDb) {
-      throw new UnauthorizedException('User not found');
-    }
+    assertUserCanAuthenticate(userInDb);
 
     const searchableEmailHash = this.encryptionService.generateSearchableHash(
       email.toLowerCase(),

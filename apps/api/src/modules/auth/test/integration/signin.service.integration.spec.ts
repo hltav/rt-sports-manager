@@ -57,6 +57,7 @@ describe('SignInService - Unit', () => {
       lastname: 'encrypted:User',
       nickname: 'encrypted:testuser',
       role: 'USER',
+      isActive: true,
       clientData: null,
     });
     (cryptoService.comparePassword as jest.Mock).mockResolvedValue(true);
@@ -86,6 +87,7 @@ describe('SignInService - Unit', () => {
       lastname: 'encrypted:User',
       nickname: 'encrypted:testuser',
       role: 'USER',
+      isActive: true,
       clientData: null,
     });
     (cryptoService.comparePassword as jest.Mock).mockResolvedValue(false);
@@ -113,6 +115,26 @@ describe('SignInService - Unit', () => {
       lastname: 'encrypted:User',
       nickname: 'encrypted:testuser',
       role: 'USER',
+      isActive: true,
+      clientData: null,
+    });
+
+    await expect(
+      service.execute('test@example.com', 'password'),
+    ).rejects.toThrow(UnauthorizedException);
+  });
+
+  it('should throw UnauthorizedException for inactive user', async () => {
+    (usersService.findOneByEmailSystem as jest.Mock).mockResolvedValue({
+      id: 1,
+      email: 'encrypted:test@example.com',
+      searchableEmailHash: 'hash:test@example.com',
+      password: 'hashed-password',
+      firstname: 'encrypted:Test',
+      lastname: 'encrypted:User',
+      nickname: 'encrypted:testuser',
+      role: 'USER',
+      isActive: false,
       clientData: null,
     });
 

@@ -3,8 +3,50 @@ import { GetUserDTO } from './../../../libs';
 import { PrismaService } from './../../../libs/database';
 import { UserWithClientData } from './../../../libs';
 import { EncryptionService } from './../../../libs/EncryptedData/services/encryptedData.service';
-import { Role } from '@prisma/client';
+import { Prisma, Role } from '@prisma/client';
 import { AuthContext } from '../proxies/serviceProxies';
+
+const authAccessUserSelect = {
+  id: true,
+  email: true,
+  nickname: true,
+  role: true,
+  isActive: true,
+} satisfies Prisma.UserSelect;
+
+const authRefreshUserSelect = {
+  id: true,
+  email: true,
+  nickname: true,
+  role: true,
+  isActive: true,
+  refreshToken: true,
+} satisfies Prisma.UserSelect;
+
+const authSignInUserSelect = {
+  id: true,
+  firstname: true,
+  lastname: true,
+  nickname: true,
+  email: true,
+  searchableEmailHash: true,
+  password: true,
+  role: true,
+  isActive: true,
+  clientData: { include: { address: true } },
+} satisfies Prisma.UserSelect;
+
+export type AuthAccessUserRecord = Prisma.UserGetPayload<{
+  select: typeof authAccessUserSelect;
+}>;
+
+export type AuthRefreshUserRecord = Prisma.UserGetPayload<{
+  select: typeof authRefreshUserSelect;
+}>;
+
+export type AuthSignInUserRecord = Prisma.UserGetPayload<{
+  select: typeof authSignInUserSelect;
+}>;
 
 @Injectable()
 export class UserFindService {
@@ -139,6 +181,40 @@ export class UserFindService {
     return this.decryptUser(user);
   }
 
+  async findAuthAccessUserByIdSystem(
+    id: number,
+  ): Promise<AuthAccessUserRecord | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: Number(id) },
+      select: authAccessUserSelect,
+    });
+
+    if (!user) return null;
+
+    return {
+      ...user,
+      email: this.safeDecrypt(user.email) ?? user.email,
+      nickname: this.safeDecrypt(user.nickname) ?? user.nickname,
+    };
+  }
+
+  async findAuthRefreshUserByIdSystem(
+    id: number,
+  ): Promise<AuthRefreshUserRecord | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: Number(id) },
+      select: authRefreshUserSelect,
+    });
+
+    if (!user) return null;
+
+    return {
+      ...user,
+      email: this.safeDecrypt(user.email) ?? user.email,
+      nickname: this.safeDecrypt(user.nickname) ?? user.nickname,
+    };
+  }
+
   async findOneByEmail(
     email: string,
     currentUser: AuthContext,
@@ -182,18 +258,18 @@ export class UserFindService {
 
   async findOneByEmailSystem(
     email: string,
-  ): Promise<UserWithClientData | null> {
+  ): Promise<AuthSignInUserRecord | null> {
     const searchableEmailHash = this.encryptionService.generateSearchableHash(
       email.toLowerCase(),
     );
 
     const user = await this.prisma.user.findUnique({
       where: { searchableEmailHash },
-      include: { clientData: { include: { address: true } } },
+      select: authSignInUserSelect,
     });
 
     if (!user) return null;
 
-    return this.decryptUser(user) as UserWithClientData;
+    return this.decryptUser(user) as AuthSignInUserRecord;
   }
 }
