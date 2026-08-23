@@ -32,13 +32,10 @@ interface AuthenticatedRequest extends Request {
 
 @Controller('auth')
 export class AuthController {
-  private cookieDomain: string;
   constructor(
     private readonly authService: AuthService,
     private readonly authCookieService: AuthCookieService,
-  ) {
-    this.cookieDomain = process.env.COOKIE_DOMAIN || 'localhost';
-  }
+  ) {}
 
   @Post('register')
   @UsePipes(new ZodValidationPipe(CreateUserSchema))
@@ -62,7 +59,6 @@ export class AuthController {
 
     return res.send({
       accessToken,
-      refreshToken,
       user: { id: user.id, email: user.email, role: user.role },
     });
   }
