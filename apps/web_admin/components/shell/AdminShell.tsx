@@ -169,13 +169,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </IconButton>
 
           <Box sx={{ flexGrow: 1 }}>
-            <Typography component="p" fontWeight={800}>
+            <Typography component="p" fontWeight={800} sx={{ display: { xs: "none", sm: "block" } }}>
               Painel administrativo
             </Typography>
           </Box>
 
-          <Stack alignItems="center" direction="row" spacing={1.5}>
-            <Chip color="primary" label={role} size="small" variant="outlined" />
+          <Stack alignItems="center" direction="row" spacing={{ xs: 0.75, sm: 1.5 }} sx={{ minWidth: 0 }}>
+            <Chip color="primary" label={role} size="small" sx={{ display: { xs: "none", sm: "inline-flex" } }} variant="outlined" />
             <Avatar sx={{ width: 32, height: 32 }}>{displayName.slice(0, 1).toUpperCase()}</Avatar>
             <Box sx={{ display: { xs: "none", sm: "block" } }}>
               <Typography fontSize={14} fontWeight={700}>
@@ -185,8 +185,16 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 {user?.email}
               </Typography>
             </Box>
-            <Button onClick={handleLogout} startIcon={<LogoutIcon />} variant="outlined">
-              Sair
+            <Button
+              aria-label="Sair"
+              onClick={handleLogout}
+              startIcon={<LogoutIcon />}
+              sx={{ minWidth: { xs: 40, sm: 64 }, px: { xs: 1, sm: 2 } }}
+              variant="outlined"
+            >
+              <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+                Sair
+              </Box>
             </Button>
           </Stack>
         </Toolbar>
