@@ -3,6 +3,10 @@
 import LogoutIcon from "@mui/icons-material/Logout";
 import MenuIcon from "@mui/icons-material/Menu";
 import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
+import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
+import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
+import MonitorHeartOutlinedIcon from "@mui/icons-material/MonitorHeartOutlined";
+import QueueOutlinedIcon from "@mui/icons-material/QueueOutlined";
 import {
   AppBar,
   Avatar,
@@ -21,11 +25,12 @@ import {
   Toolbar,
   Typography,
 } from "@mui/material";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { useAuth } from "../providers/AuthProvider";
-import { hasAdminAccess } from "../../lib/auth/types";
+import { hasAdminAccess, type AdminRole } from "../../lib/auth/types";
+import { canAccessMonitoring, canAccessQueues, canAccessUsers } from "../../lib/auth/roles";
 
 const drawerWidth = 256;
 
@@ -36,6 +41,7 @@ function getDisplayName(email: string, firstname?: string, lastname?: string): s
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { isAuthenticated, isLoading, logout, role, user } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -55,6 +61,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
   async function handleLogout() {
     await logout();
     router.replace("/login");
+  }
+
+  function navigate(path: string) {
+    router.push(path);
+    setMobileOpen(false);
   }
 
   if (isLoading) {
@@ -87,6 +98,37 @@ export function AdminShell({ children }: { children: ReactNode }) {
     );
   }
 
+  const navItems = [
+    {
+      label: "Inicio",
+      description: "Dashboard",
+      path: "/",
+      icon: <HomeOutlinedIcon color="primary" />,
+      allow: () => true,
+    },
+    {
+      label: "Usuarios",
+      description: "Gestao",
+      path: "/users",
+      icon: <GroupOutlinedIcon color="primary" />,
+      allow: canAccessUsers,
+    },
+    {
+      label: "Monitoring",
+      description: "Metricas",
+      path: "/monitoring",
+      icon: <MonitorHeartOutlinedIcon color="primary" />,
+      allow: canAccessMonitoring,
+    },
+    {
+      label: "Queues",
+      description: "Jobs",
+      path: "/queues",
+      icon: <QueueOutlinedIcon color="primary" />,
+      allow: canAccessQueues,
+    },
+  ].filter((item) => item.allow(role as AdminRole | null));
+
   const drawer = (
     <Box className="admin-drawer">
       <Stack spacing={0.75} className="admin-brand">
@@ -99,12 +141,16 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <Divider />
 
       <List>
-        <ListItemButton selected>
-          <ListItemIcon>
-            <ShieldOutlinedIcon color="primary" />
-          </ListItemIcon>
-          <ListItemText primary="Inicio" secondary="Fundacao do painel" />
-        </ListItemButton>
+        {navItems.map((item) => (
+          <ListItemButton
+            key={item.path}
+            onClick={() => navigate(item.path)}
+            selected={pathname === item.path}
+          >
+            <ListItemIcon>{item.icon}</ListItemIcon>
+            <ListItemText primary={item.label} secondary={item.description} />
+          </ListItemButton>
+        ))}
       </List>
     </Box>
   );

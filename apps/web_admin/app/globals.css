@@ -78,6 +78,30 @@ body {
   border-color: #d8deea;
 }
 
+.toolbar-panel,
+.empty-panel,
+.metric-card,
+.shortcut-card {
+  padding: 20px;
+  border-color: #d8deea;
+}
+
+.empty-panel {
+  max-width: 720px;
+}
+
+.metric-grid,
+.shortcut-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.metric-card,
+.shortcut-card {
+  min-height: 132px;
+}
+
 @media (max-width: 700px) {
   .login-page,
   .centered-state {
