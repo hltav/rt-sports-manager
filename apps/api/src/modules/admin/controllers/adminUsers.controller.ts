@@ -56,7 +56,6 @@ export class AdminUsersController {
   }
 
   @Put(':id')
-  @Roles(Role.SUPER_ADMIN, Role.ADMIN, Role.USER)
   @UsePipes(new ZodValidationPipe(UpdateUserSchema))
   async update(
     @Param('id', ParseIntPipe) id: number,
