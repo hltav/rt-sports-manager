@@ -89,6 +89,75 @@ antes de serem adicionados aos scripts da raiz. Não invente comandos.
 - Não adicione secrets nem arquivos `.env` ao Git.
 - Informe antes de adicionar dependência de produção.
 
+## Autonomia operacional dentro do escopo
+
+Quando uma issue, lote, tarefa ou prompt definir claramente o escopo permitido,
+o agente deve trabalhar de forma autônoma dentro desse limite e não deve
+interromper a execução apenas para solicitar confirmação de uma ação operacional
+já necessária à implementação ou validação.
+
+O plano inicial é informativo. Depois de apresentá-lo, o agente pode continuar a
+execução sem aguardar nova aprovação humana, desde que não amplie o escopo.
+
+### Ações autorizadas sem nova confirmação
+
+Dentro do escopo já aprovado, o agente pode:
+
+- ler, criar, editar, mover e remover arquivos pertencentes ao diretório ou módulo
+  explicitamente autorizado pela tarefa;
+- executar comandos de leitura, busca, inspeção e diagnóstico;
+- executar scripts npm existentes necessários à implementação e validação;
+- executar `npm ci` quando necessário para restaurar as dependências descritas no
+  lockfile atual;
+- executar `npm install` quando a própria tarefa já autorizar de forma explícita a
+  dependência a ser adicionada ou quando a instalação não alterar o conjunto de
+  dependências declarado;
+- executar `npm run dev`, `npm run start`, `npm run build`, `npm run typecheck`,
+  `npm run lint`, `npm run test` e scripts equivalentes existentes no projeto;
+- executar `npx` para ferramentas que já façam parte das dependências do projeto
+  ou que tenham sido explicitamente autorizadas pela tarefa;
+- iniciar e encerrar servidores locais, processos efêmeros, watchers e serviços
+  temporários necessários para smoke tests ou validação;
+- executar testes unitários, integração, e2e, smoke, build, typecheck e lint sem
+  `--fix` quando aplicáveis;
+- usar sandbox, browser/headless browser ou ambiente temporário de validação
+  quando disponível;
+- executar comandos Git somente de leitura ou diagnóstico, como `status`, `diff`,
+  `log`, `show`, `branch` e equivalentes que não publiquem nem reescrevam
+  histórico;
+- corrigir erros introduzidos pelas próprias alterações do lote;
+- escolher entre alternativas de implementação equivalentes quando nenhuma
+  delas alterar contrato, arquitetura ou regra de negócio fora do escopo.
+
+A execução de um comando npm, build, teste, typecheck, lint, servidor local ou
+smoke test não exige autorização humana adicional apenas por ser um comando de
+execução.
+
+### Ações que continuam exigindo autorização explícita
+
+O agente deve parar e pedir aprovação quando a solução exigir:
+
+- ampliar o escopo funcional ou arquitetural definido pela issue/lote;
+- alterar outro app, serviço ou módulo que não esteja autorizado pela tarefa;
+- alterar contratos de API, endpoints públicos, regras de negócio ou RBAC sem que
+  isso faça parte explícita do escopo;
+- alterar Prisma schema ou criar/editar migrations sem autorização específica;
+- adicionar, remover ou atualizar dependência de produção não prevista no escopo;
+- atualizar versões de Node, npm, Next, React, NestJS, Prisma, Go, Python ou outra
+  base estrutural;
+- executar comando destrutivo ou irreversível contra banco, repositório,
+  workspace, arquivos externos ou dados persistentes;
+- usar `sudo`, elevar privilégios ou alterar configuração global da máquina;
+- alterar ambiente remoto, serviço externo, secrets ou credenciais;
+- publicar pacote, realizar deploy ou executar operação de produção;
+- executar `git commit`, `git push`, `git merge`, `git rebase`, criar tag, abrir PR
+  ou qualquer ação que publique ou reescreva histórico sem autorização explícita;
+- realizar refactor arquitetural amplo ou redesign que ultrapasse os critérios de
+  aceite definidos.
+
+Quando uma dessas situações surgir, o agente deve explicar objetivamente o
+bloqueio, a mudança necessária e o impacto antes de solicitar aprovação.
+
 ## Critérios globais de conclusão
 
 ### Backend afetado direta ou indiretamente
