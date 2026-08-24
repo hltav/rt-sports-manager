@@ -28,11 +28,18 @@ export class UserUpdateService {
     if (!targetUser) throw new NotFoundException('User not found!');
 
     if (currentUser.role !== Role.SUPER_ADMIN) {
-      if (currentUser.role === Role.USER && currentUser.id !== id)
-        throw new ForbiddenException('Você não pode alterar outro usuário');
-
-      if (currentUser.role === Role.ADMIN && targetUser.role !== Role.USER)
-        throw new ForbiddenException('ADMIN não pode alterar este usuário');
+      if (
+        currentUser.role === Role.USER ||
+        currentUser.role === Role.TEST_USER
+      ) {
+        if (currentUser.id !== id)
+          throw new ForbiddenException('Você não pode alterar outro usuário');
+      } else if (currentUser.role === Role.ADMIN) {
+        if (targetUser.role !== Role.USER)
+          throw new ForbiddenException('ADMIN não pode alterar este usuário');
+      } else {
+        throw new ForbiddenException('Você não pode alterar este usuário');
+      }
     }
 
     const dataToUpdate: Partial<UpdateUserDTO> = {};
