@@ -22,6 +22,7 @@ import { PrismaService } from '../../../../libs/database/prisma';
 import { EncryptionService } from '../../../../libs/EncryptedData/services/encryptedData.service';
 import { EmailService } from '../../../../libs/services/mailer/mail.service';
 import { RegisterUserService } from '../../services/registerUser.service';
+import { AdminUsersController } from '../../../admin/controllers/adminUsers.controller';
 
 function createHttpContext(
   handler: () => void,
@@ -203,6 +204,113 @@ describe('RTS-71 security RBAC baseline characterization', () => {
           },
         }),
       );
+    });
+
+    it('RTS-78 security regression: TEST_USER can update only their own safe profile fields', async () => {
+      const { UserUpdateService } =
+        await import('../../../users/services/update-users.service');
+      const prisma = {
+        user: {
+          findUnique: vi.fn().mockResolvedValue({
+            id: 20,
+            role: Role.USER,
+          }),
+          update: vi.fn().mockResolvedValue({
+            id: 20,
+            firstname: 'Grace',
+            lastname: 'Hopper',
+            nickname: 'grace-user',
+            email: 'grace@example.com',
+          }),
+        },
+      };
+      const service = new UserUpdateService(
+        prisma as unknown as PrismaService,
+        { hash: vi.fn() } as unknown as PasswordService,
+      );
+
+      await service.update(
+        20,
+        {
+          firstname: 'Grace',
+          role: Role.SUPER_ADMIN,
+          isActive: false,
+        } as never,
+        { id: 20, role: Role.TEST_USER },
+      );
+
+      expect(prisma.user.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 20 },
+          data: { firstname: 'Grace' },
+        }),
+      );
+
+      await expect(
+        service.update(
+          21,
+          { firstname: 'Other' },
+          { id: 20, role: Role.TEST_USER },
+        ),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('RTS-78 security regression: SUPPORT cannot update profile routes by hierarchy accident', async () => {
+      const { UserUpdateService } =
+        await import('../../../users/services/update-users.service');
+      const prisma = {
+        user: {
+          findUnique: vi.fn().mockResolvedValue({
+            id: 30,
+            role: Role.USER,
+          }),
+          update: vi.fn(),
+        },
+      };
+      const service = new UserUpdateService(
+        prisma as unknown as PrismaService,
+        { hash: vi.fn() } as unknown as PasswordService,
+      );
+
+      await expect(
+        service.update(
+          30,
+          { firstname: 'Support' },
+          { id: 30, role: Role.SUPPORT },
+        ),
+      ).rejects.toThrow(ForbiddenException);
+
+      expect(prisma.user.update).not.toHaveBeenCalled();
+    });
+
+    it('RTS-78 security regression: TEST_USER and SUPPORT cannot view arbitrary users by hierarchy accident', async () => {
+      const { UserFindService } =
+        await import('../../../users/services/find-users.service');
+      const prisma = {
+        user: {
+          findUnique: vi.fn().mockResolvedValue({
+            id: 41,
+            firstname: 'Ada',
+            lastname: 'Lovelace',
+            nickname: 'ada',
+            email: 'ada@example.com',
+            role: Role.USER,
+            isSystemOwner: false,
+            clientData: null,
+          }),
+        },
+      };
+      const service = new UserFindService(
+        prisma as unknown as PrismaService,
+        {} as unknown as EncryptionService,
+      );
+
+      await expect(
+        service.findUserById(41, { id: 40, role: Role.TEST_USER }),
+      ).rejects.toThrow(ForbiddenException);
+      await expect(
+        service.findUserById(41, { id: 41, role: Role.SUPPORT }),
+      ).rejects.toThrow(ForbiddenException);
     });
 
     it('RTS-72 security regression: refresh token updates use an internal command', async () => {
@@ -636,6 +744,61 @@ describe('RTS-71 security RBAC baseline characterization', () => {
             handler,
             { id: 2, role: Role.USER },
             ControllerWithOverrideRoles,
+          ),
+        ),
+      ).toThrow(ForbiddenException);
+    });
+
+    it('RTS-78 security regression: admin user update route inherits ADMIN+ access only', () => {
+      const guard = new RolesGuard(new Reflector());
+      const handler = Object.getOwnPropertyDescriptor(
+        AdminUsersController.prototype,
+        'update',
+      )?.value as () => void;
+
+      expect(Reflect.getMetadata('roles', handler)).toBeUndefined();
+      expect(
+        guard.canActivate(
+          createHttpContext(
+            handler,
+            { id: 1, role: Role.ADMIN },
+            AdminUsersController,
+          ),
+        ),
+      ).toBe(true);
+      expect(
+        guard.canActivate(
+          createHttpContext(
+            handler,
+            { id: 2, role: Role.SUPER_ADMIN },
+            AdminUsersController,
+          ),
+        ),
+      ).toBe(true);
+      expect(() =>
+        guard.canActivate(
+          createHttpContext(
+            handler,
+            { id: 3, role: Role.USER },
+            AdminUsersController,
+          ),
+        ),
+      ).toThrow(ForbiddenException);
+      expect(() =>
+        guard.canActivate(
+          createHttpContext(
+            handler,
+            { id: 4, role: Role.TEST_USER },
+            AdminUsersController,
+          ),
+        ),
+      ).toThrow(ForbiddenException);
+      expect(() =>
+        guard.canActivate(
+          createHttpContext(
+            handler,
+            { id: 5, role: Role.SUPPORT },
+            AdminUsersController,
           ),
         ),
       ).toThrow(ForbiddenException);

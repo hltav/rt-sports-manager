@@ -1,8 +1,9 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
-import { SignOutService } from '../../services/sign-out.service';
+import { SignOutService } from '../../services/signOut.service';
 import { UsersService } from './../../../../modules/users/users.service';
+import { Role } from '@prisma/client';
 
 describe('SignOutService - Unit', () => {
   let service: SignOutService;
@@ -10,7 +11,7 @@ describe('SignOutService - Unit', () => {
 
   const mockUsersService = {
     findUserById: jest.fn(),
-    update: jest.fn(),
+    updateRefreshToken: jest.fn(),
   };
 
   beforeAll(async () => {
@@ -32,23 +33,29 @@ describe('SignOutService - Unit', () => {
   it('should sign out successfully', async () => {
     const mockUser = { id: 1, refreshToken: 'some-token' };
     mockUsersService.findUserById.mockResolvedValue(mockUser);
-    mockUsersService.update.mockResolvedValue({
-      ...mockUser,
-      refreshToken: null,
-    });
+    mockUsersService.updateRefreshToken.mockResolvedValue(undefined);
 
-    await service.execute(mockUser.id);
+    await service.execute(mockUser.id, { id: mockUser.id, role: Role.USER });
 
-    expect(mockUsersService.findUserById).toHaveBeenCalledWith(mockUser.id);
-    expect(mockUsersService.update).toHaveBeenCalledWith(mockUser.id, {
-      refreshToken: null,
+    expect(mockUsersService.findUserById).toHaveBeenCalledWith(mockUser.id, {
+      id: mockUser.id,
+      role: Role.USER,
     });
+    expect(mockUsersService.updateRefreshToken).toHaveBeenCalledWith(
+      mockUser.id,
+      null,
+    );
   });
 
   it('should throw NotFoundException if user does not exist', async () => {
     mockUsersService.findUserById.mockResolvedValue(null);
 
-    await expect(service.execute(99999)).rejects.toThrow(NotFoundException);
-    expect(mockUsersService.findUserById).toHaveBeenCalledWith(99999);
+    await expect(
+      service.execute(99999, { id: 1, role: Role.USER }),
+    ).rejects.toThrow(NotFoundException);
+    expect(mockUsersService.findUserById).toHaveBeenCalledWith(99999, {
+      id: 1,
+      role: Role.USER,
+    });
   });
 });

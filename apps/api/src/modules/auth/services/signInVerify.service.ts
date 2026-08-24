@@ -5,6 +5,8 @@ import { GetUserDTO } from '../../../libs/common/dto/user';
 import { JwtPayload } from '../dto/jwt-payload.dto';
 import { EncryptionService } from '../../../libs/EncryptedData/services/encryptedData.service';
 import { AuthContext } from '../../../modules/users/proxies/serviceProxies/users-finders.proxy.service';
+import { Role } from '@prisma/client';
+import { assertUserCanAuthenticate } from './authenticatable-user.policy';
 
 @Injectable()
 export class SignInVerifyService {
@@ -28,14 +30,18 @@ export class SignInVerifyService {
       throw new UnauthorizedException('Invalid or expired token', errorMessage);
     }
 
-    // Caller derivado do próprio payload do token
+    const currentAuthUser =
+      await this.usersService.findAuthAccessUserByIdSystem(payload.sub);
+
+    assertUserCanAuthenticate(currentAuthUser);
+
     const authenticatedCaller: AuthContext = {
-      id: payload.sub,
-      role: payload.role,
+      id: currentAuthUser.id,
+      role: Role.SUPER_ADMIN,
     };
 
     const user = await this.usersService.findUserById(
-      payload.sub,
+      currentAuthUser.id,
       authenticatedCaller,
     );
 
