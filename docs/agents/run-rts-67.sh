@@ -62,7 +62,7 @@ EOF
 
 SCOUT_START="$(date +%s)"
 echo "[$ISSUE] Iniciando Scout..."
-codex exec --full-auto "$(cat "$SCOUT_PROMPT")" 2>&1 | tee "$SCOUT_LOG"
+codex exec --sandbox workspace-write "$(cat "$SCOUT_PROMPT")" 2>&1 | tee "$SCOUT_LOG"
 SCOUT_END="$(date +%s)"
 
 PLAN="$ROOT/docs/plans/RTS-67-implementation-map.md"
@@ -98,7 +98,7 @@ EOF
 
 IMPLEMENTER_START="$(date +%s)"
 echo "[$ISSUE] Scout concluído. Iniciando Implementer..."
-codex exec --full-auto "$(cat "$IMPLEMENTER_PROMPT")" 2>&1 | tee "$IMPLEMENTER_LOG"
+codex exec --sandbox workspace-write "$(cat "$IMPLEMENTER_PROMPT")" 2>&1 | tee "$IMPLEMENTER_LOG"
 IMPLEMENTER_END="$(date +%s)"
 
 {
