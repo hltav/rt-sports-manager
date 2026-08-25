@@ -1,7 +1,10 @@
-import { Button } from "@mui/material";
-import { goldGradient, navy } from "../theme";
+import { Button } from '@mui/material';
+import { goldGradient, navy } from '../theme';
 
-export function GoldButton({ children, ...props }: React.ComponentProps<typeof Button>) {
+export function GoldButton({
+  children,
+  ...props
+}: React.ComponentProps<typeof Button>) {
   return (
     <Button
       {...props}
@@ -10,12 +13,12 @@ export function GoldButton({ children, ...props }: React.ComponentProps<typeof B
         color: navy[900],
         fontWeight: 900,
         borderRadius: 1.5,
-        boxShadow: "0 18px 45px rgba(234,179,8,0.22)",
-        textTransform: "none",
-        "&:hover": {
+        boxShadow: '0 18px 45px rgba(234,179,8,0.22)',
+        textTransform: 'none',
+        '&:hover': {
           opacity: 0.94,
           background: goldGradient,
-          transform: "translateY(-1px)",
+          transform: 'translateY(-1px)',
         },
         ...props.sx,
       }}

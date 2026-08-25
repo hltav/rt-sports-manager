@@ -1,7 +1,13 @@
-import { Box, Stack } from "@mui/material";
-import { glassCard, gold } from "../theme";
+import { Box, Stack } from '@mui/material';
+import { glassCard, gold } from '../theme';
 
-export function Badge({ children, icon }: { children: React.ReactNode; icon?: React.ReactNode }) {
+export function Badge({
+  children,
+  icon,
+}: {
+  children: React.ReactNode;
+  icon?: React.ReactNode;
+}) {
   return (
     <Stack
       direction="row"
@@ -9,14 +15,14 @@ export function Badge({ children, icon }: { children: React.ReactNode; icon?: Re
       alignItems="center"
       sx={{
         ...glassCard,
-        borderColor: "rgba(234,179,8,0.35)",
+        borderColor: 'rgba(234,179,8,0.35)',
         color: gold[400],
         px: 1.7,
         py: 0.75,
         borderRadius: 999,
         fontSize: 12,
         fontWeight: 900,
-        textTransform: "uppercase",
+        textTransform: 'uppercase',
       }}
     >
       {icon}

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AppProviders } from '../components/providers/AppProviders';
 
 export const metadata: Metadata = {
   title: 'RT Sports Manager - Analise e Gestao de Elite',
@@ -13,7 +14,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR">
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        <AppProviders>{children}</AppProviders>
+      </body>
     </html>
   );
 }
