@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package rtsports.processing.v1;
+
+option go_package = "github.com/hltav/rt-sports-manager/services/processing-go/gen/go/processing/v1;processingv1";
+
+service ProcessingService {
+  rpc Check(CheckRequest) returns (CheckResponse);
+  rpc NormalizeText(NormalizeTextRequest) returns (NormalizeTextResponse);
+}
+
+message CheckRequest {
+  string client_name = 1;
+}
+
+message CheckResponse {
+  string status = 1;
+  string service = 2;
+  string version = 3;
+}
+
+message NormalizeTextRequest {
+  string text = 1;
+}
+
+message NormalizeTextResponse {
+  string normalized_text = 1;
+  int32 word_count = 2;
+  int32 rune_count = 3;
+}
