@@ -1,0 +1,10 @@
+services:
+  processing-go:
+    build:
+      context: ../..
+      dockerfile: services/processing-go/Dockerfile
+    environment:
+      PROCESSING_GO_GRPC_ADDR: ":50051"
+      PROCESSING_GO_VERSION: "local"
+    ports:
+      - "50051:50051"

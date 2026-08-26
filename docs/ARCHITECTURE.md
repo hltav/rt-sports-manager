@@ -36,9 +36,9 @@ infra/
 docs/
 ```
 
-Diretorios em `services/`, `packages/` e `infra/` sao placeholders nesta etapa,
-salvo documentacao basica. Eles existem para preservar as fronteiras futuras sem
-antecipar implementacoes.
+Diretorios em `services/`, `packages/` e `infra/` nasceram como placeholders na
+fundacao do monorepo. `services/processing-go` agora contem o primeiro servico
+interno via gRPC e `packages/contracts/protobuf` contem seu contrato inicial.
 
 ## Responsabilidades do NestJS
 
@@ -49,12 +49,11 @@ externas existentes.
 
 ## Fronteiras Futuras
 
-O servico Go planejado deve ficar em `services/processing-go` quando a RTS-62
-for executada. O servico Python planejado deve ficar em
-`services/analytics-python` quando a RTS-61 for executada.
+O servico Go fica em `services/processing-go` e expoe somente gRPC interno.
+NestJS permanece como API externa e orquestrador. O servico Python planejado
+deve ficar em `services/analytics-python` quando a RTS-61 for executada.
 
-Essas fronteiras ainda nao estao implementadas. Nenhum contrato gRPC, OpenAPI,
-evento, Dockerfile, Compose ou reverse proxy foi ativado nesta etapa.
+Ainda nao ha reverse proxy, deploy ou contrato de negocio migrado para Go.
 
 ## Ainda Nao Implementado
 
@@ -63,5 +62,5 @@ evento, Dockerfile, Compose ou reverse proxy foi ativado nesta etapa.
 - Separacao definitiva entre web publica, area do usuario e admin.
 - RBAC, cookies e CORS para multiplos frontends.
 - Pacotes compartilhados reais.
-- Servicos Go e Python.
+- Servico Python.
 - Containerizacao e deploy de producao.
