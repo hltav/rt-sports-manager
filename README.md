@@ -33,10 +33,10 @@ apps/
   api/                  Backend NestJS existente
   web/                  Landing page atual, isolada do frontend administrativo
 services/
-  processing-go/        Serviço Go de processamento planejado
+  processing-go/        Serviço Go de processamento interno via gRPC
   analytics-python/     Serviço Python de analytics planejado
 packages/
-  contracts/            Contratos OpenAPI, Protobuf e eventos planejados
+  contracts/            Contratos OpenAPI, Protobuf e eventos
   ui/                   Reservado para UI compartilhada apos analise do frontend
   types/                Reservado para tipos TypeScript compartilhados
   eslint-config/        Reservado para configuracao ESLint compartilhada
@@ -96,10 +96,13 @@ alteracoes de conteudo. A API espera variaveis de ambiente em `apps/api/.env`
 quando executada com `apps/api` como diretorio de trabalho. Use
 `apps/api/.env.example` como template sem dados sensiveis.
 
-## Servicos Planejados
+## Servicos
 
-`services/processing-go` e `services/analytics-python` sao apenas placeholders.
-Eles nao contem implementacoes nesta etapa.
+`services/processing-go` contem o primeiro servico interno em Go via gRPC,
+com contrato Protobuf versionado em `packages/contracts/protobuf`.
+
+`services/analytics-python` ainda e apenas placeholder e nao contem
+implementacao nesta etapa.
 
 ## Frontend
 
@@ -111,10 +114,10 @@ existente em `rtsm_dashboard`, que nao foi migrado nesta etapa.
 
 - A separacao/migracao dos frontends administrativo e do usuario continua
   pendente.
-- Docker/containerizacao da API continua pendente; nenhum Dockerfile foi criado
-  nesta etapa.
+- Docker/containerizacao da API continua pendente. A RTS-62 adiciona apenas
+  Compose local e Dockerfile do servico `processing-go`.
 - Pacotes compartilhados permanecem como placeholders ate a analise dos
-  limites do frontend e dos contratos.
+  limites do frontend e dos contratos, exceto pelo contrato Protobuf inicial.
 - Algumas questoes preexistentes de typecheck, lint e cobertura Jest continuam
   como baseline e nao foram corrigidas durante a migracao estrutural.
 

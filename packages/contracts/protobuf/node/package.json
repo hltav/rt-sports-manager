@@ -1,0 +1,10 @@
+{
+  "name": "@rt-sports-manager/contracts-protobuf-node",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/generate-processing-v1.mjs",
+    "test": "node --test test/processing-contract.test.mjs"
+  }
+}

@@ -116,6 +116,19 @@ Dentro do escopo já aprovado, o agente pode:
   `npm run lint`, `npm run test` e scripts equivalentes existentes no projeto;
 - executar `npx` para ferramentas que já façam parte das dependências do projeto
   ou que tenham sido explicitamente autorizadas pela tarefa;
+- executar comandos Go de implementação e validação necessários ao escopo, sem
+  nova confirmação humana, incluindo `go test`, `go test ./...`, testes focados,
+  `go test -race`, `go build`, `go build ./...`, `go generate`, `go generate ./...`,
+  `go vet`, `go vet ./...`, `go list`, `go env`, `go version`, `go run`,
+  `go mod tidy`, `go mod download`, `go mod verify` e comandos equivalentes que
+  apenas materializem, compilem, executem ou validem o código autorizado;
+- permitir downloads de módulos Go declarados em `go.mod`/`go.sum` quando forem
+  necessários para build, geração ou testes. Isso não autoriza adicionar ou
+  atualizar dependências de produção fora do escopo da issue;
+- quando o cache padrão do Go não for gravável no sandbox, usar automaticamente
+  caches efêmeros graváveis, preferencialmente `GOCACHE=/tmp/go-build` e
+  `GOMODCACHE=/tmp/go-mod`, sem solicitar autorização humana apenas por essa
+  alteração operacional;
 - iniciar e encerrar servidores locais, processos efêmeros, watchers e serviços
   temporários necessários para smoke tests ou validação;
 - executar testes unitários, integração, e2e, smoke, build, typecheck e lint sem
@@ -129,9 +142,17 @@ Dentro do escopo já aprovado, o agente pode:
 - escolher entre alternativas de implementação equivalentes quando nenhuma
   delas alterar contrato, arquitetura ou regra de negócio fora do escopo.
 
-A execução de um comando npm, build, teste, typecheck, lint, servidor local ou
-smoke test não exige autorização humana adicional apenas por ser um comando de
-execução.
+A execução de um comando npm, Go, build, teste, geração, download de módulos já
+declarados, typecheck, lint, servidor local ou smoke test não exige autorização
+humana adicional apenas por ser um comando de execução ou por precisar de cache
+efêmero gravável.
+
+Se o ambiente de execução impuser tecnicamente uma confirmação de sandbox para
+acesso à rede ou execução fora de área gravável, isso deve ser tratado como uma
+limitação da ferramenta, não como necessidade de nova decisão humana de escopo.
+O agente deve preferir uma autorização persistente por prefixo/comando quando a
+interface oferecer essa opção e agrupar validações equivalentes para reduzir
+interrupções.
 
 ### Ações que continuam exigindo autorização explícita
 
@@ -166,6 +187,16 @@ bloqueio, a mudança necessária e o impacto antes de solicitar aprovação.
 - A geração do Prisma Client funciona para `apps/api`.
 - Build, typecheck, lint e testes da API são executados e comparados com o
   baseline anterior.
+
+### Go afetado direta ou indiretamente
+
+- `go mod tidy`/`go mod verify` são executados quando aplicáveis e não deixam
+  alterações inesperadas de dependências.
+- `go generate ./...` é executado quando houver geração versionada no módulo.
+- `go test ./...` e `go build ./...` são executados para o módulo Go afetado.
+- Smoke tests locais são executados quando a issue exigir serviço/RPC executável.
+- Falhas de cache padrão somente leitura devem ser contornadas com cache efêmero
+  em `/tmp`, sem interromper o fluxo para pedir decisão humana.
 
 ### Frontend afetado
 
