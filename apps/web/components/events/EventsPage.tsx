@@ -28,6 +28,7 @@ import { getApiErrorMessage } from '../../lib/api/errors';
 import { formatCurrency, toNumber } from '../../lib/format/currency';
 import { formatDate } from '../../lib/format/date';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '../common/StateBlock';
+import { getBetResultLabel, groupBetsByResult } from './eventGrouping';
 
 const resultOptions = [
   '',
@@ -41,6 +42,119 @@ const resultOptions = [
   'half_win',
   'half_lose',
 ];
+
+type EventCardProps = {
+  bet: Bet;
+  onDelete: (id: number) => void;
+  onVoid: (id: number) => void;
+};
+
+function EventCard({ bet, onDelete, onVoid }: EventCardProps) {
+  return (
+    <Paper sx={{ p: 2, borderRadius: 2 }}>
+      <Stack
+        direction={{ xs: 'column', lg: 'row' }}
+        justifyContent="space-between"
+        spacing={2}
+      >
+        <Box sx={{ minWidth: 0 }}>
+          <Typography fontWeight={900} sx={{ wordBreak: 'break-word' }}>
+            {bet.eventDescription || `Evento #${bet.id}`}
+          </Typography>
+          <Typography color="text.secondary" fontSize={13}>
+            {bet.league || '-'} - {bet.market || '-'} - {bet.selection || '-'}
+          </Typography>
+          <Typography color="text.secondary" fontSize={13}>
+            {formatDate(bet.eventDate || bet.createdAt)}
+          </Typography>
+        </Box>
+        <Stack
+          direction="row"
+          spacing={{ xs: 1.5, sm: 2 }}
+          flexWrap="wrap"
+          alignItems="center"
+        >
+          <Typography>{formatCurrency(bet.stake)}</Typography>
+          <Typography fontWeight={900}>
+            @ {toNumber(bet.odd).toFixed(2)}
+          </Typography>
+          <Typography color="text.secondary">
+            {getBetResultLabel(bet)}
+          </Typography>
+          <IconButton
+            component={Link}
+            href={`/events/${bet.id}`}
+            aria-label="Detalhes"
+          >
+            <VisibilityOutlinedIcon />
+          </IconButton>
+          <Button size="small" onClick={() => onVoid(bet.id)}>
+            Void
+          </Button>
+          <IconButton aria-label="Excluir" onClick={() => onDelete(bet.id)}>
+            <DeleteOutlineIcon />
+          </IconButton>
+        </Stack>
+      </Stack>
+    </Paper>
+  );
+}
+
+type EventSectionProps = {
+  title: string;
+  description: string;
+  emptyTitle: string;
+  emptyAction: string;
+  bets: Bet[];
+  onDelete: (id: number) => void;
+  onVoid: (id: number) => void;
+};
+
+function EventSection({
+  title,
+  description,
+  emptyTitle,
+  emptyAction,
+  bets,
+  onDelete,
+  onVoid,
+}: EventSectionProps) {
+  return (
+    <Stack spacing={1.25}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        justifyContent="space-between"
+        spacing={0.5}
+      >
+        <Box>
+          <Typography component="h2" variant="h6" fontWeight={900}>
+            {title}
+          </Typography>
+          <Typography color="text.secondary" fontSize={13}>
+            {description}
+          </Typography>
+        </Box>
+        <Typography color="text.secondary" fontSize={13} fontWeight={700}>
+          {bets.length} {bets.length === 1 ? 'evento' : 'eventos'}
+        </Typography>
+      </Stack>
+      {bets.length === 0 ? (
+        <EmptyBlock title={emptyTitle} action={emptyAction} />
+      ) : (
+        <Stack spacing={1.25}>
+          {bets.map((bet) => (
+            <EventCard
+              key={bet.id}
+              bet={bet}
+              onDelete={onDelete}
+              onVoid={onVoid}
+            />
+          ))}
+        </Stack>
+      )}
+    </Stack>
+  );
+}
 
 export function EventsPage() {
   const [bets, setBets] = useState<Bet[]>([]);
@@ -117,6 +231,8 @@ export function EventsPage() {
 
   if (isLoading) return <LoadingBlock label="Carregando eventos..." />;
   if (error && bets.length === 0) return <ErrorBlock message={error} />;
+
+  const groupedBets = groupBetsByResult(bets);
 
   return (
     <Stack spacing={3}>
@@ -199,59 +315,25 @@ export function EventsPage() {
           action="Cadastre uma aposta usando uma partida existente."
         />
       ) : (
-        <Stack spacing={1.25}>
-          {bets.map((bet) => (
-            <Paper key={bet.id} sx={{ p: 2, borderRadius: 2 }}>
-              <Stack
-                direction={{ xs: 'column', lg: 'row' }}
-                justifyContent="space-between"
-                spacing={2}
-              >
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography fontWeight={900} sx={{ wordBreak: 'break-word' }}>
-                    {bet.eventDescription || `Evento #${bet.id}`}
-                  </Typography>
-                  <Typography color="text.secondary" fontSize={13}>
-                    {bet.league || '-'} - {bet.market || '-'} -{' '}
-                    {bet.selection || '-'}
-                  </Typography>
-                  <Typography color="text.secondary" fontSize={13}>
-                    {formatDate(bet.eventDate || bet.createdAt)}
-                  </Typography>
-                </Box>
-                <Stack
-                  direction="row"
-                  spacing={{ xs: 1.5, sm: 2 }}
-                  flexWrap="wrap"
-                  alignItems="center"
-                >
-                  <Typography>{formatCurrency(bet.stake)}</Typography>
-                  <Typography fontWeight={900}>
-                    @ {toNumber(bet.odd).toFixed(2)}
-                  </Typography>
-                  <Typography color="text.secondary">
-                    {bet.result || 'pending'}
-                  </Typography>
-                  <IconButton
-                    component={Link}
-                    href={`/events/${bet.id}`}
-                    aria-label="Detalhes"
-                  >
-                    <VisibilityOutlinedIcon />
-                  </IconButton>
-                  <Button size="small" onClick={() => handleVoid(bet.id)}>
-                    Void
-                  </Button>
-                  <IconButton
-                    aria-label="Excluir"
-                    onClick={() => handleDelete(bet.id)}
-                  >
-                    <DeleteOutlineIcon />
-                  </IconButton>
-                </Stack>
-              </Stack>
-            </Paper>
-          ))}
+        <Stack spacing={3}>
+          <EventSection
+            title="Pendentes"
+            description="Apostas ainda sem resultado final."
+            emptyTitle="Nenhum evento pendente"
+            emptyAction="Nenhuma aposta pendente encontrada para os filtros atuais."
+            bets={groupedBets.pending}
+            onDelete={handleDelete}
+            onVoid={handleVoid}
+          />
+          <EventSection
+            title="Finalizados"
+            description="Apostas com resultado definido."
+            emptyTitle="Nenhum evento finalizado"
+            emptyAction="Nenhuma aposta finalizada encontrada para os filtros atuais."
+            bets={groupedBets.finalized}
+            onDelete={handleDelete}
+            onVoid={handleVoid}
+          />
         </Stack>
       )}
     </Stack>
