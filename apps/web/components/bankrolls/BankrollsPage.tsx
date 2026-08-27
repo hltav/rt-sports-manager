@@ -3,10 +3,16 @@
 import AddIcon from '@mui/icons-material/Add';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import {
   Alert,
   Box,
   Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Divider,
   Grid,
   IconButton,
   Paper,
@@ -26,14 +32,32 @@ import {
 import { getApiErrorMessage } from '../../lib/api/errors';
 import { formatCurrency } from '../../lib/format/currency';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '../common/StateBlock';
+import {
+  buildBankrollMetadataPayload,
+  getBankrollEditDraft,
+  getBankrollUnitValue,
+  hasBankrollEditErrors,
+  mergeUpdatedBankroll,
+  validateBankrollEditDraft,
+  type BankrollEditDraft,
+  type BankrollEditErrors,
+} from './bankrollEditing';
 
 export function BankrollsPage() {
   const [bankrolls, setBankrolls] = useState<Bankroll[]>([]);
-  const [editing, setEditing] = useState<Bankroll | null>(null);
+  const [infoBankroll, setInfoBankroll] = useState<Bankroll | null>(null);
+  const [editingBankroll, setEditingBankroll] = useState<Bankroll | null>(null);
+  const [editDraft, setEditDraft] = useState<BankrollEditDraft>({
+    name: '',
+    bookmaker: '',
+  });
+  const [editErrors, setEditErrors] = useState<BankrollEditErrors>({});
+  const [editError, setEditError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isEditingSubmitting, setIsEditingSubmitting] = useState(false);
 
   async function load() {
     const data = await listBankrolls();
@@ -55,6 +79,23 @@ export function BankrollsPage() {
     };
   }, []);
 
+  function openEditDialog(bankroll: Bankroll) {
+    setInfoBankroll(null);
+    setEditingBankroll(bankroll);
+    setEditDraft(getBankrollEditDraft(bankroll));
+    setEditErrors({});
+    setEditError(null);
+    setMessage(null);
+  }
+
+  function closeEditDialog() {
+    if (isEditingSubmitting) return;
+    setEditingBankroll(null);
+    setEditDraft({ name: '', bookmaker: '' });
+    setEditErrors({});
+    setEditError(null);
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setIsSubmitting(true);
@@ -72,20 +113,48 @@ export function BankrollsPage() {
     };
 
     try {
-      if (editing) {
-        await updateBankroll(editing.id, payload);
-        setMessage('Banca atualizada.');
-      } else {
-        await createBankroll(payload);
-        setMessage('Banca criada.');
-      }
+      await createBankroll(payload);
+      setMessage('Banca criada.');
       event.currentTarget.reset();
-      setEditing(null);
       await load();
     } catch (err) {
       setError(getApiErrorMessage(err));
     } finally {
       setIsSubmitting(false);
+    }
+  }
+
+  async function handleEditSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!editingBankroll || isEditingSubmitting) return;
+
+    const validationErrors = validateBankrollEditDraft(editDraft);
+    setEditErrors(validationErrors);
+
+    if (hasBankrollEditErrors(validationErrors)) {
+      return;
+    }
+
+    setIsEditingSubmitting(true);
+    setEditError(null);
+    setError(null);
+    setMessage(null);
+
+    try {
+      const updated = await updateBankroll(
+        editingBankroll.id,
+        buildBankrollMetadataPayload(editDraft),
+      );
+      setBankrolls((current) => mergeUpdatedBankroll(current, updated));
+      setInfoBankroll((current) =>
+        current?.id === updated.id ? { ...current, ...updated } : current,
+      );
+      setEditingBankroll(null);
+      setMessage('Banca atualizada.');
+    } catch (err) {
+      setEditError(getApiErrorMessage(err));
+    } finally {
+      setIsEditingSubmitting(false);
     }
   }
 
@@ -129,14 +198,13 @@ export function BankrollsPage() {
       >
         <Stack spacing={2}>
           <Typography variant="h6" fontWeight={900}>
-            {editing ? 'Editar banca' : 'Nova banca'}
+            Nova banca
           </Typography>
           <Grid container spacing={2}>
             <Grid size={{ xs: 12, md: 3 }}>
               <TextField
                 name="name"
                 label="Nome"
-                defaultValue={editing?.name ?? ''}
                 required
                 fullWidth
               />
@@ -147,7 +215,6 @@ export function BankrollsPage() {
                 label="Saldo"
                 type="number"
                 inputProps={{ step: '0.01' }}
-                defaultValue={editing?.balance ?? ''}
                 required
                 fullWidth
               />
@@ -158,7 +225,6 @@ export function BankrollsPage() {
                 label="Valor unidade"
                 type="number"
                 inputProps={{ step: '0.01' }}
-                defaultValue={editing?.unidValue ?? editing?.unitValue ?? ''}
                 required
                 fullWidth
               />
@@ -169,7 +235,6 @@ export function BankrollsPage() {
                 label="Saldo inicial"
                 type="number"
                 inputProps={{ step: '0.01' }}
-                defaultValue={editing?.initialBalance ?? ''}
                 fullWidth
               />
             </Grid>
@@ -177,7 +242,6 @@ export function BankrollsPage() {
               <TextField
                 name="bookmaker"
                 label="Bookmaker"
-                defaultValue={editing?.bookmaker ?? ''}
                 fullWidth
               />
             </Grid>
@@ -189,17 +253,8 @@ export function BankrollsPage() {
               variant="contained"
               disabled={isSubmitting}
             >
-              {editing ? 'Salvar alteracoes' : 'Criar banca'}
+              Criar banca
             </Button>
-            {editing ? (
-              <Button
-                type="button"
-                color="inherit"
-                onClick={() => setEditing(null)}
-              >
-                Cancelar edicao
-              </Button>
-            ) : null}
           </Stack>
         </Stack>
       </Paper>
@@ -234,8 +289,14 @@ export function BankrollsPage() {
                     </Box>
                     <Stack direction="row" spacing={0.5}>
                       <IconButton
+                        aria-label="Informacoes da banca"
+                        onClick={() => setInfoBankroll(bankroll)}
+                      >
+                        <InfoOutlinedIcon />
+                      </IconButton>
+                      <IconButton
                         aria-label="Editar banca"
-                        onClick={() => setEditing(bankroll)}
+                        onClick={() => openEditDialog(bankroll)}
                       >
                         <EditOutlinedIcon />
                       </IconButton>
@@ -274,6 +335,151 @@ export function BankrollsPage() {
           ))}
         </Grid>
       )}
+      <Dialog
+        open={Boolean(infoBankroll)}
+        onClose={() => setInfoBankroll(null)}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>Informacoes da banca</DialogTitle>
+        <DialogContent>
+          {infoBankroll ? (
+            <Stack spacing={2} sx={{ pt: 1 }}>
+              <Box>
+                <Typography variant="h6" fontWeight={900}>
+                  {infoBankroll.name}
+                </Typography>
+                <Typography color="text.secondary">
+                  {infoBankroll.bookmaker || 'Sem bookmaker'}
+                </Typography>
+              </Box>
+              <Divider />
+              <Grid container spacing={2}>
+                <InfoField
+                  label="Saldo"
+                  value={formatCurrency(infoBankroll.balance)}
+                />
+                <InfoField
+                  label="Valor unidade"
+                  value={formatCurrency(getBankrollUnitValue(infoBankroll))}
+                />
+                <InfoField
+                  label="Saldo inicial"
+                  value={formatCurrency(infoBankroll.initialBalance)}
+                />
+                <InfoField
+                  label="Total depositado"
+                  value={formatCurrency(infoBankroll.totalDeposited)}
+                />
+                <InfoField
+                  label="Total sacado"
+                  value={formatCurrency(infoBankroll.totalWithdrawn)}
+                />
+                <InfoField
+                  label="Total apostado"
+                  value={formatCurrency(infoBankroll.totalStaked)}
+                />
+                <InfoField
+                  label="Total retornado"
+                  value={formatCurrency(infoBankroll.totalReturned)}
+                />
+                {infoBankroll.createdAt ? (
+                  <InfoField label="Criada em" value={infoBankroll.createdAt} />
+                ) : null}
+                {infoBankroll.updatedAt ? (
+                  <InfoField
+                    label="Atualizada em"
+                    value={infoBankroll.updatedAt}
+                  />
+                ) : null}
+              </Grid>
+            </Stack>
+          ) : null}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setInfoBankroll(null)}>Fechar</Button>
+          {infoBankroll ? (
+            <Button onClick={() => openEditDialog(infoBankroll)}>Editar</Button>
+          ) : null}
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(editingBankroll)}
+        onClose={closeEditDialog}
+        fullWidth
+        maxWidth="sm"
+      >
+        <Box component="form" onSubmit={handleEditSubmit}>
+          <DialogTitle>Editar banca</DialogTitle>
+          <DialogContent>
+            <Stack spacing={2} sx={{ pt: 1 }}>
+              {editError ? <Alert severity="error">{editError}</Alert> : null}
+              <TextField
+                name="editName"
+                label="Nome"
+                value={editDraft.name}
+                onChange={(event) =>
+                  setEditDraft((current) => ({
+                    ...current,
+                    name: event.target.value,
+                  }))
+                }
+                error={Boolean(editErrors.name)}
+                helperText={editErrors.name}
+                required
+                disabled={isEditingSubmitting}
+                fullWidth
+              />
+              <TextField
+                name="editBookmaker"
+                label="Bookmaker"
+                value={editDraft.bookmaker}
+                onChange={(event) =>
+                  setEditDraft((current) => ({
+                    ...current,
+                    bookmaker: event.target.value,
+                  }))
+                }
+                error={Boolean(editErrors.bookmaker)}
+                helperText={editErrors.bookmaker}
+                disabled={isEditingSubmitting}
+                fullWidth
+              />
+            </Stack>
+          </DialogContent>
+          <DialogActions>
+            <Button
+              type="button"
+              color="inherit"
+              onClick={closeEditDialog}
+              disabled={isEditingSubmitting}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={isEditingSubmitting}
+            >
+              {isEditingSubmitting ? 'Salvando...' : 'Salvar alteracoes'}
+            </Button>
+          </DialogActions>
+        </Box>
+      </Dialog>
     </Stack>
+  );
+}
+
+function InfoField({ label, value }: { label: string; value: string }) {
+  return (
+    <Grid size={{ xs: 12, sm: 6 }}>
+      <Typography color="text.secondary" fontSize={13}>
+        {label}
+      </Typography>
+      <Typography fontWeight={800} sx={{ wordBreak: 'break-word' }}>
+        {value}
+      </Typography>
+    </Grid>
   );
 }
