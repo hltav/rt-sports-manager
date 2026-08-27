@@ -33,10 +33,32 @@ valores sensiveis para a documentacao.
 npm run web:dev
 npm run web:typecheck
 npm run web:build
+npm run web-admin:dev
+npm run web-admin:typecheck
+npm run web-admin:build
 ```
 
-`apps/web` contem somente a landing page atual. A aplicacao administrativa de
-`rtsm_dashboard` ainda nao foi migrada.
+`apps/web` contem a aplicacao destinada aos usuarios. `apps/web_admin` contem o
+painel administrativo independente.
+
+## Frontends com Docker Compose
+
+```bash
+docker compose -f infra/compose/frontends.compose.yml up --build web web_admin
+```
+
+Por padrao, o Compose publica `apps/web` em `http://localhost:3001` e
+`apps/web_admin` em `http://localhost:3002`. A API compartilhada deve ser
+informada como valor publico de frontend, sem secrets:
+
+```bash
+WEB_NEXT_PUBLIC_API_URL=http://localhost:3000 \
+WEB_ADMIN_NEXT_PUBLIC_API_URL=http://localhost:3000 \
+docker compose -f infra/compose/frontends.compose.yml up --build web web_admin
+```
+
+Nao use valores reais de credenciais em `NEXT_PUBLIC_*`; esses valores entram no
+bundle acessivel pelo navegador.
 
 ## Variaveis
 
