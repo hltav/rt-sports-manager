@@ -24,6 +24,11 @@ export type BankrollPayload = {
   initialBalance?: number;
 };
 
+export type BankrollMetadataPayload = {
+  name: string;
+  bookmaker?: string;
+};
+
 export type BankrollHistory = {
   id: number;
   bankrollId?: number;
@@ -84,7 +89,7 @@ export function createBankroll(payload: BankrollPayload): Promise<Bankroll> {
 
 export function updateBankroll(
   id: number,
-  payload: Partial<BankrollPayload>,
+  payload: Partial<BankrollPayload> | BankrollMetadataPayload,
 ): Promise<Bankroll> {
   return apiRequest<Bankroll>(`/bankrolls/${id}`, {
     method: 'PATCH',
