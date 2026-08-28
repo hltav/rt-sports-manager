@@ -17,7 +17,7 @@ export class DeleteMatchService {
     // Verificar se existe
     await this.findMatchs.findOne(id);
     // Verificar se tem apostas associadas
-    const betsCount = await this.prisma.bets.count({
+    const betsCount = await this.prisma.betLeg.count({
       where: { externalMatchId: id },
     });
 

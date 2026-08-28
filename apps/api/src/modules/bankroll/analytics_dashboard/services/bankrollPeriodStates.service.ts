@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Result } from '@prisma/client';
+import { BetResult } from '@prisma/client';
 import { Decimal, PrismaService } from './../../../../libs/database';
 import { BankrollStatsService } from './bankrollStats.service';
 
@@ -37,7 +37,7 @@ export class BankrollPeriodStatsService {
       select: {
         id: true,
         stake: true,
-        odd: true,
+        totalOdds: true,
         actualReturn: true,
         result: true,
       },
@@ -73,7 +73,7 @@ export class BankrollPeriodStatsService {
     const roi = totalAmount.gt(0) ? profit.div(totalAmount).toNumber() : 0;
 
     // 🏆 Win Rate
-    const wins = events.filter((e) => e.result === Result.win).length;
+    const wins = events.filter((e) => e.result === BetResult.WON).length;
 
     const winRate = wins / events.length;
 
@@ -82,7 +82,7 @@ export class BankrollPeriodStatsService {
       events.map((e) => ({
         id: e.id,
         result: e.result,
-        odd: e.odd,
+        odd: e.totalOdds,
         amount: e.stake,
         actualReturn: e.actualReturn,
         stakeUnits: new Decimal(0), // não existe no select

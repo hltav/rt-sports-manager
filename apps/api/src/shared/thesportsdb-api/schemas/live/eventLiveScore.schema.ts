@@ -1,9 +1,9 @@
 import { SafeInfer } from './../../../../types/zod';
-import { GetBetSchema } from './../../../../modules/events/dto/get-event.dto';
 import { z } from 'zod';
 import { mapStrStatusToMatchStatus } from '../../helpers/mapStatusToEvent.helper';
+import { BetLegInputSchema } from '../../../../modules/events/dto/create-event.dto';
 
-export const EventLiveScoreSchema = GetBetSchema.extend({
+export const EventLiveScoreSchema = BetLegInputSchema.extend({
   apiEventId: z.string().nullish(),
   homeTeam: z.string().nullish(),
   awayTeam: z.string().nullish(),

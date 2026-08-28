@@ -11,7 +11,7 @@ export class CalculateARService {
   calculateActualReturn(bet: Bets, result: Result): Decimal {
     const stakeUnits = new Decimal(bet.stake); // Ex: 1.00
     const unitValue = new Decimal(bet.unitValue); // Ex: 100.00
-    const odd = new Decimal(bet.odd); // Ex: 1.95
+    const odd = new Decimal(bet.totalOdds); // Ex: 1.95
 
     // Valor real investido (Ex: R$ 100.00)
     const monetaryStake = stakeUnits.mul(unitValue);

@@ -1,148 +1,137 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Bets, Prisma } from '@prisma/client';
+import { BetResult, BetStatus, Prisma } from '@prisma/client';
 import { PrismaService, Decimal } from './../../../libs/database';
 import { UpdateBankrollService } from './../../../modules/bankroll/core/services/update-bankroll.service';
-import { UpdateBetDTO } from '../dto/create-event.dto';
+import { UpdateBetDTO, UpdateBetSchema } from '../dto/create-event.dto';
+import { BetWithLegs, CreateBetService } from './createBet.service';
 
 @Injectable()
 export class UpdateBetService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly updateBankrollService: UpdateBankrollService,
+    private readonly createBetService: CreateBetService,
   ) {}
 
-  async updateBet(data: UpdateBetDTO): Promise<Bets> {
+  async updateBet(data: UpdateBetDTO): Promise<BetWithLegs> {
+    const parsed = UpdateBetSchema.parse(data);
+
     return this.prisma.$transaction(async (tx) => {
       const existingBet = await tx.bets.findUnique({
-        where: { id: data.id },
-        include: {
-          bankroll: {
-            select: { balance: true, unidValue: true },
-          },
-        },
+        where: { id: parsed.id },
+        include: { legs: true, bankroll: { select: { unidValue: true } } },
       });
 
       if (!existingBet) {
-        throw new NotFoundException(`Bet with ID ${data.id} not found`);
+        throw new NotFoundException(`Bet with ID ${parsed.id} not found`);
       }
-
-      const previousResult = existingBet.result;
-      const unitValue = existingBet.bankroll.unidValue;
 
       const updateData: Prisma.BetsUpdateInput = {};
+      const previousResult = existingBet.result;
+      const previousStatus = existingBet.status;
+      let stakeInUnits = new Decimal(existingBet.stake);
+      let totalOdds = new Decimal(existingBet.totalOdds);
 
-      /* ---------- ExternalMatch ---------- */
-      if (data.externalMatchId !== undefined && data.externalMatchId !== null) {
-        const match = await tx.externalMatch.findUnique({
-          where: { id: data.externalMatchId },
-        });
+      if (parsed.betType !== undefined) updateData.betType = parsed.betType;
+      if (parsed.status !== undefined) updateData.status = parsed.status;
+      if (parsed.result !== undefined) updateData.result = parsed.result;
+      if (parsed.settledAt !== undefined)
+        updateData.settledAt = parsed.settledAt;
+      if (parsed.confidence !== undefined)
+        updateData.confidence = parsed.confidence;
+      if (parsed.expectedValue !== undefined)
+        updateData.expectedValue = parsed.expectedValue;
+      if (parsed.isLive !== undefined) updateData.isLive = parsed.isLive;
+      if (parsed.tags !== undefined)
+        updateData.tags = parsed.tags ?? Prisma.JsonNull;
+      if (parsed.notes !== undefined) updateData.notes = parsed.notes;
 
-        if (!match) {
-          throw new NotFoundException('ExternalMatch not found');
+      if (parsed.legs !== undefined) {
+        const nextBetType = parsed.betType ?? existingBet.betType;
+
+        if (nextBetType === 'SINGLE' && parsed.legs.length !== 1) {
+          throw new NotFoundException('SINGLE deve conter exatamente 1 leg');
         }
 
-        updateData.externalMatch = { connect: { id: match.id } };
-        updateData.eventDate = match.eventDate;
-        updateData.sport = match.sport;
-        updateData.league = match.league;
-        updateData.eventDescription = `${match.homeTeam} vs ${match.awayTeam}`;
-        updateData.homeTeam = match.homeTeam;
-        updateData.awayTeam = match.awayTeam;
-        updateData.homeTeamBadge = match.homeTeamBadge;
-        updateData.awayTeamBadge = match.awayTeamBadge;
-        updateData.leagueBadge = match.leagueBadge;
-        updateData.apiSportsEventId = match.apiSportsEventId;
-        updateData.tsdbEventId = match.tsdbEventId;
-      }
+        if (nextBetType === 'MULTIPLE' && parsed.legs.length < 2) {
+          throw new NotFoundException('MULTIPLE deve conter 2 ou mais legs');
+        }
 
-      /* ---------- Campos simples ---------- */
-      if (data.apiSportsEventId !== undefined)
-        updateData.apiSportsEventId = data.apiSportsEventId;
-      if (data.tsdbEventId !== undefined)
-        updateData.tsdbEventId = data.tsdbEventId;
-      if (data.sport !== undefined) updateData.sport = data.sport;
-      if (data.league !== undefined) updateData.league = data.league;
-      if (data.eventDescription !== undefined)
-        updateData.eventDescription = data.eventDescription;
-      if (data.eventDate !== undefined) updateData.eventDate = data.eventDate;
-      if (data.homeTeam !== undefined) updateData.homeTeam = data.homeTeam;
-      if (data.awayTeam !== undefined) updateData.awayTeam = data.awayTeam;
-      if (data.market !== undefined) updateData.market = data.market;
-      if (data.marketCategory !== undefined)
-        updateData.marketCategory = data.marketCategory;
-      if (data.marketSub !== undefined) updateData.marketSub = data.marketSub;
-      if (data.selection !== undefined) updateData.selection = data.selection;
-      if (data.confidence !== undefined)
-        updateData.confidence = data.confidence;
-      if (data.expectedValue !== undefined)
-        updateData.expectedValue = data.expectedValue;
-      if (data.betType !== undefined) updateData.betType = data.betType;
-      if (data.isLive !== undefined) updateData.isLive = data.isLive;
-      if (data.tags !== undefined)
-        updateData.tags = data.tags ?? Prisma.JsonNull;
-      if (data.notes !== undefined) updateData.notes = data.notes;
-      if (data.result !== undefined) updateData.result = data.result;
-      if (data.isWin !== undefined) updateData.isWin = data.isWin;
-      if (data.settledAt !== undefined) updateData.settledAt = data.settledAt;
-
-      /* ---------- Odd e Stake (SOMENTE SE ALTERADOS) ---------- */
-      // Variáveis para usar no settlement
-      let stakeInUnits = existingBet.stakeInUnits;
-      let monetaryStake = existingBet.stake;
-      let odd = existingBet.odd;
-
-      // ✅ Só recalcula se ODD foi alterada
-      if (data.odd !== undefined) {
-        odd = new Decimal(data.odd);
-        updateData.odd = odd;
-
-        // Se mudou a odd, recalcula potentialReturn
-        updateData.potentialReturn = monetaryStake.mul(odd);
-      }
-
-      // ✅ Só recalcula se STAKE foi alterado
-      if (data.stake !== undefined) {
-        stakeInUnits = new Decimal(data.stake);
-        monetaryStake = stakeInUnits.mul(unitValue);
-
-        updateData.stake = monetaryStake;
-        updateData.stakeInUnits = stakeInUnits;
-        updateData.potentialReturn = monetaryStake.mul(odd);
-
-        console.log('🔍 DEBUG UPDATE - Recalculando stake:');
-        console.log('stakeInUnits (unidades):', stakeInUnits.toString());
-        console.log('monetaryStake (R$):', monetaryStake.toString());
-        console.log('unitValue (R$):', unitValue.toString());
-        console.log('odd:', odd.toString());
-        console.log('potentialReturn (R$):', monetaryStake.mul(odd).toString());
-      }
-
-      /* ---------- Ajuste de stake na banca ---------- */
-      if (
-        data.stake !== undefined &&
-        !monetaryStake.equals(existingBet.stake)
-      ) {
-        const diff = monetaryStake.sub(existingBet.stake);
-
-        await this.updateBankrollService.updateBankrollByEvent(
-          {
-            bankrollId: existingBet.bankrollId,
-            type: 'BET_PLACED',
-            amount: diff,
-            stake: stakeInUnits,
-            odd,
-            potentialReturn: monetaryStake.mul(odd),
-            betId: existingBet.id,
-            eventName: existingBet.eventDescription,
-            description: `Ajuste de stake: ${existingBet.eventDescription}`,
-          },
-          tx,
+        totalOdds = parsed.legs.reduce(
+          (acc, leg) => acc.mul(new Decimal(leg.odd)),
+          new Decimal(1),
         );
+        updateData.totalOdds = totalOdds;
+
+        await tx.betLeg.deleteMany({ where: { betId: existingBet.id } });
+        for (const leg of parsed.legs) {
+          const resolved = await this.createBetService.resolveLeg(
+            tx,
+            leg,
+            existingBet.userId,
+          );
+          await tx.betLeg.create({
+            data: {
+              betId: existingBet.id,
+              externalMatchId: resolved.externalMatchId,
+              apiSportsEventId: resolved.apiSportsEventId,
+              tsdbEventId: resolved.tsdbEventId,
+              sport: resolved.sport,
+              league: resolved.league,
+              eventDescription: resolved.eventDescription,
+              eventDate: resolved.eventDate,
+              homeTeam: resolved.homeTeam,
+              awayTeam: resolved.awayTeam,
+              homeTeamBadge: resolved.homeTeamBadge,
+              awayTeamBadge: resolved.awayTeamBadge,
+              leagueBadge: resolved.leagueBadge,
+              market: resolved.market,
+              marketCategory: resolved.marketCategory,
+              marketSub: resolved.marketSub,
+              selection: resolved.selection,
+              odd: new Decimal(resolved.odd),
+              status: resolved.status,
+              settledAt: resolved.settledAt,
+            },
+          });
+        }
       }
 
-      /* ---------- ActualReturn / Profit / ROI ---------- */
-      if (data.actualReturn !== undefined && data.actualReturn !== null) {
-        const actualReturn = new Decimal(data.actualReturn);
+      if (parsed.stake !== undefined) {
+        const nextStake = new Decimal(parsed.stake);
+        const diff = nextStake.sub(stakeInUnits);
+        stakeInUnits = nextStake;
+
+        updateData.stake = stakeInUnits;
+        updateData.stakeInUnits = stakeInUnits;
+
+        if (!diff.isZero()) {
+          await this.updateBankrollService.updateBankrollByEvent(
+            {
+              bankrollId: existingBet.bankrollId,
+              type: diff.gte(0) ? 'BET_PLACED' : 'BET_VOID',
+              amount: diff.mul(existingBet.bankroll.unidValue).neg(),
+              stake: diff.abs(),
+              odd: totalOdds,
+              potentialReturn: stakeInUnits
+                .mul(existingBet.bankroll.unidValue)
+                .mul(totalOdds),
+              betId: existingBet.id,
+              eventName: `Ticket ${existingBet.id}`,
+              description: `Ajuste de stake do ticket ${existingBet.id}`,
+            },
+            tx,
+          );
+        }
+      }
+
+      updateData.potentialReturn = stakeInUnits
+        .mul(existingBet.bankroll.unidValue)
+        .mul(totalOdds);
+
+      if (parsed.actualReturn !== undefined && parsed.actualReturn !== null) {
+        const actualReturn = new Decimal(parsed.actualReturn);
+        const monetaryStake = stakeInUnits.mul(existingBet.bankroll.unidValue);
         const profit = actualReturn.sub(monetaryStake);
         const roi = monetaryStake.gt(0)
           ? profit.div(monetaryStake).mul(100)
@@ -153,71 +142,99 @@ export class UpdateBetService {
         updateData.roi = roi;
       }
 
-      /* ---------- Atualizar aposta ---------- */
+      if (parsed.result !== undefined) {
+        updateData.isWin = parsed.result === BetResult.WON;
+        updateData.status = parsed.status ?? BetStatus.SETTLED;
+      }
+
       const updatedBet = await tx.bets.update({
-        where: { id: data.id },
+        where: { id: parsed.id },
         data: updateData,
+        include: { legs: true },
       });
 
-      /* ---------- Settlement ---------- */
       const resultChanged =
-        data.result !== undefined && data.result !== previousResult;
+        parsed.result !== undefined && parsed.result !== previousResult;
+      const cashedOut =
+        parsed.status === BetStatus.CASHED_OUT &&
+        previousStatus !== BetStatus.CASHED_OUT;
 
       if (resultChanged) {
-        const actualReturn = updatedBet.actualReturn ?? new Decimal(0);
-
-        switch (updatedBet.result) {
-          case 'win':
-            await this.updateBankrollService.updateBankrollByEvent(
-              {
-                bankrollId: updatedBet.bankrollId,
-                type: 'BET_WIN',
-                amount: actualReturn,
-                stake: stakeInUnits,
-                odd,
-                potentialReturn: updatedBet.potentialReturn,
-                betId: updatedBet.id,
-                eventName: updatedBet.eventDescription,
-                description: `Aposta vencedora`,
-              },
-              tx,
-            );
-            break;
-
-          case 'lose':
-            await this.updateBankrollService.updateBankrollByEvent(
-              {
-                bankrollId: updatedBet.bankrollId,
-                type: 'BET_LOSS',
-                amount: new Decimal(0),
-                stake: stakeInUnits,
-                betId: updatedBet.id,
-                eventName: updatedBet.eventDescription,
-                description: `Aposta perdida`,
-              },
-              tx,
-            );
-            break;
-
-          case 'void':
-          case 'returned':
-            await this.updateBankrollService.updateBankrollByEvent(
-              {
-                bankrollId: updatedBet.bankrollId,
-                type: 'BET_VOID',
-                amount: monetaryStake,
-                stake: stakeInUnits,
-                betId: updatedBet.id,
-                eventName: updatedBet.eventDescription,
-                description: `Aposta anulada`,
-              },
-              tx,
-            );
-            break;
-        }
+        await this.applySettlementMovement(tx, updatedBet);
+      } else if (cashedOut) {
+        await this.updateBankrollService.updateBankrollByEvent(
+          {
+            bankrollId: updatedBet.bankrollId,
+            type: 'BET_CASHOUT',
+            amount: updatedBet.actualReturn ?? new Decimal(0),
+            stake: updatedBet.stake,
+            odd: updatedBet.totalOdds,
+            potentialReturn: updatedBet.potentialReturn,
+            betId: updatedBet.id,
+            eventName: `Ticket ${updatedBet.id}`,
+            description: `Cashout do ticket ${updatedBet.id}`,
+          },
+          tx,
+        );
       }
 
       return updatedBet;
     });
+  }
+
+  private async applySettlementMovement(
+    tx: Prisma.TransactionClient,
+    bet: BetWithLegs,
+  ): Promise<void> {
+    if (bet.result === BetResult.WON) {
+      await this.updateBankrollService.updateBankrollByEvent(
+        {
+          bankrollId: bet.bankrollId,
+          type: 'BET_WIN',
+          amount: bet.actualReturn ?? new Decimal(0),
+          stake: bet.stake,
+          odd: bet.totalOdds,
+          potentialReturn: bet.potentialReturn,
+          betId: bet.id,
+          eventName: `Ticket ${bet.id}`,
+          description: `Aposta vencedora`,
+        },
+        tx,
+      );
+      return;
+    }
+
+    if (bet.result === BetResult.LOST) {
+      await this.updateBankrollService.updateBankrollByEvent(
+        {
+          bankrollId: bet.bankrollId,
+          type: 'BET_LOSS',
+          amount: new Decimal(0),
+          stake: bet.stake,
+          betId: bet.id,
+          eventName: `Ticket ${bet.id}`,
+          description: `Aposta perdida`,
+        },
+        tx,
+      );
+      return;
+    }
+
+    if (bet.result === BetResult.VOID) {
+      await this.updateBankrollService.updateBankrollByEvent(
+        {
+          bankrollId: bet.bankrollId,
+          type: 'BET_VOID',
+          amount: bet.stake.mul(bet.unitValue),
+          stake: bet.stake,
+          odd: bet.totalOdds,
+          potentialReturn: bet.potentialReturn,
+          betId: bet.id,
+          eventName: `Ticket ${bet.id}`,
+          description: `Aposta anulada`,
+        },
+        tx,
+      );
+    }
   }
 }

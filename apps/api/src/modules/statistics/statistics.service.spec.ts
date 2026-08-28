@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { StatisticsService } from './statistics.service';
-import { PrismaService } from './../../libs/database/prisma';;
+import { PrismaService } from './../../libs/database/prisma';
 
 describe('StatisticsService', () => {
   let service: StatisticsService;

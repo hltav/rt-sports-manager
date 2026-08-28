@@ -190,6 +190,14 @@ export class UpdateBankrollService {
           break;
         }
 
+        case 'BET_CASHOUT': {
+          const amount = data.amount;
+          balanceDelta = amount;
+          historyAmount = amount;
+          bankrollUpdateData.totalReturned = { increment: amount };
+          break;
+        }
+
         case 'DEPOSIT': {
           const amount = data.amount.abs();
           balanceDelta = amount;

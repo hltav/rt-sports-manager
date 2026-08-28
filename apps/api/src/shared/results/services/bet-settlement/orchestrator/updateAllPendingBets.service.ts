@@ -120,7 +120,7 @@
 //   }
 // }
 import { Injectable, Logger, Inject, forwardRef } from '@nestjs/common';
-import { Result, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { BetWithExternalMatch } from '../types/betWithExternal.types';
 import { PrismaService } from '../../../../../libs/database';
 import {
@@ -167,11 +167,12 @@ export class UpdateAllPendingBetsService {
     const eventMap = new Map<string, number[]>();
 
     for (const bet of pendingBets) {
+      const primaryLeg = bet.legs[0];
       const eventKey =
-        bet.tsdbEventId ||
-        bet.externalMatch?.apiSportsEventId ||
-        bet.apiSportsEventId ||
-        bet.externalMatch?.tsdbEventId;
+        primaryLeg?.tsdbEventId ||
+        primaryLeg?.externalMatch?.apiSportsEventId ||
+        primaryLeg?.apiSportsEventId ||
+        primaryLeg?.externalMatch?.tsdbEventId;
 
       if (!eventKey) {
         this.logger.debug(`Bet ${bet.id} has no event identifiers, skipping`);
@@ -226,11 +227,12 @@ export class UpdateAllPendingBetsService {
     const betsByEvent = new Map<string, BetWithExternalMatch[]>();
 
     for (const bet of pendingBets) {
+      const primaryLeg = bet.legs[0];
       const eventKey =
-        bet.tsdbEventId ||
-        bet.externalMatch?.apiSportsEventId ||
-        bet.apiSportsEventId ||
-        bet.externalMatch?.tsdbEventId;
+        primaryLeg?.tsdbEventId ||
+        primaryLeg?.externalMatch?.apiSportsEventId ||
+        primaryLeg?.apiSportsEventId ||
+        primaryLeg?.externalMatch?.tsdbEventId;
 
       if (!eventKey) {
         this.logger.debug(`Bet ${bet.id} has no event identifiers, skipping`);
@@ -286,12 +288,19 @@ export class UpdateAllPendingBetsService {
   private async fetchPendingBets(): Promise<BetWithExternalMatch[]> {
     return this.prisma.bets.findMany({
       where: {
-        result: Result.pending,
+        status: 'OPEN',
         NOT: {
-          market: { contains: 'Resultado Antecipado', mode: 'insensitive' },
+          legs: {
+            some: {
+              market: {
+                contains: 'Resultado Antecipado',
+                mode: 'insensitive',
+              },
+            },
+          },
         },
       },
-      include: { externalMatch: true },
+      include: { legs: { include: { externalMatch: true } } },
     }) as unknown as Promise<BetWithExternalMatch[]>;
   }
 

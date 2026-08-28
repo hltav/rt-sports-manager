@@ -21,9 +21,30 @@ enum Role {
 enum BetType {
   SINGLE // Aposta simples
   MULTIPLE // Múltipla
-  SYSTEM // Sistema
 
   @@map("bet_type")
+}
+
+enum BetStatus {
+  OPEN
+  SETTLED
+  CASHED_OUT
+  CANCELLED
+}
+
+enum BetResult {
+  WON
+  LOST
+  VOID
+}
+
+enum BetLegStatus {
+  OPEN
+  WON
+  LOST
+  VOID
+  HALF_WON
+  HALF_LOST
 }
 
 enum OperationType {
@@ -482,76 +503,89 @@ model BankrollAlert {
 //                     DADOS DE BET 
 //=============================================================
 model Bets {
-  id                Int               @id @default(autoincrement())
-  bankrollId        Int
-  userId            Int
-  // === REFERÊNCIA AO JOGO REAL (OPCIONAL) ===
-  externalMatchId   Int
-  apiSportsEventId  String?           @db.VarChar(50) // Redundante mas útil para lookup
-  tsdbEventId       String?           @db.VarChar(50) // Redundante mas útil para lookup
-  // === CONTEXTO DO EVENTO (SNAPSHOT) ===
-  // Guardamos snapshot para casos onde o jogo não existe mais na API
-  // ou para manter histórico exato do momento da aposta
-  sport             String            @db.VarChar(50)
-  league            String            @db.VarChar(100)
-  eventDescription  String            @db.VarChar(255) // "Flamengo vs Palmeiras"
-  eventDate         DateTime?
-  homeTeam          String?           @db.VarChar(100)
-  awayTeam          String?           @db.VarChar(100)
-  homeTeamBadge     String?           @db.VarChar(255)
-  awayTeamBadge     String?           @db.VarChar(255)
-  leagueBadge       String?           @db.VarChar(255)
-  leagueBadgeSource LogoSource?
-  // === INFORMAÇÕES DO MERCADO ===
-  market            String            @db.VarChar(100) // "1X2", "Over/Under"
-  marketCategory    String            @db.VarChar(100) // "Resultado Final"
-  marketSub         String?           @db.VarChar(100)
-  selection         String            @db.VarChar(100) // "Casa", "Over 2.5"
-  // === VALORES DA APOSTA ===
-  odd               Decimal           @db.Decimal(10, 2)
-  stake             Decimal           @db.Decimal(15, 2)
-  potentialReturn   Decimal           @db.Decimal(15, 2) // stake * odd
-  actualReturn      Decimal?          @db.Decimal(15, 2)
+  id              Int               @id @default(autoincrement())
+  bankrollId      Int
+  userId          Int
+  betType         BetType           @default(SINGLE)
+  status          BetStatus         @default(OPEN)
+  result          BetResult?
+  // === VALORES DO TICKET ===
+  stake           Decimal           @db.Decimal(15, 2)
+  totalOdds       Decimal           @db.Decimal(12, 4)
+  potentialReturn Decimal           @db.Decimal(15, 2)
+  actualReturn    Decimal?          @db.Decimal(15, 2)
   // === SNAPSHOT DA BANCA NO MOMENTO DA APOSTA ===
-  bankrollBalance   Decimal           @db.Decimal(15, 2)
-  unitValue         Decimal           @db.Decimal(15, 2)
-  stakeInUnits      Decimal           @db.Decimal(10, 2)
-  // === STATUS E RESULTADO ===
-  result            Result            @default(pending)
+  bankrollBalance Decimal           @db.Decimal(15, 2)
+  unitValue       Decimal           @db.Decimal(15, 2)
+  stakeInUnits    Decimal           @db.Decimal(10, 2)
   // === CAMPOS CALCULADOS ===
-  profit            Decimal?          @db.Decimal(15, 2) // actualReturn - stake
-  roi               Decimal?          @db.Decimal(10, 4) // (profit / stake) * 100
-  isWin             Boolean? // result == WON
+  profit          Decimal?          @db.Decimal(15, 2)
+  roi             Decimal?          @db.Decimal(10, 4)
+  isWin           Boolean?
   // === DATAS ===
-  placedAt          DateTime          @default(now())
-  settledAt         DateTime?
+  placedAt        DateTime          @default(now())
+  settledAt       DateTime?
   // === METADADOS E ANÁLISE ===
-  confidence        Int?              @db.SmallInt // 1-10
-  expectedValue     Decimal?          @db.Decimal(10, 4)
-  betType           BetType           @default(SINGLE)
-  isLive            Boolean           @default(false)
-  tags              Json? // ["Value Bet", "Top League"]
-  notes             String?           @db.Text
+  confidence      Int?              @db.SmallInt
+  expectedValue   Decimal?          @db.Decimal(10, 4)
+  isLive          Boolean           @default(false)
+  tags            Json?
+  notes           String?           @db.Text
   // === TIMESTAMPS ===
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime          @updatedAt
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
   // === RELACIONAMENTOS ===
-  bankroll          Bankroll          @relation(fields: [bankrollId], references: [id], onDelete: Cascade)
-  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  externalMatch     ExternalMatch     @relation(fields: [externalMatchId], references: [id])
-  histories         BankrollHistory[]
+  bankroll        Bankroll          @relation(fields: [bankrollId], references: [id], onDelete: Cascade)
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  histories       BankrollHistory[]
+  legs            BetLeg[]
 
   // === ÍNDICES ===
   @@index([bankrollId, userId])
-  @@index([userId, result, placedAt(sort: Desc)])
-  @@index([bankrollId, result])
+  @@index([userId, status, placedAt(sort: Desc)])
+  @@index([bankrollId, status])
   @@index([result, placedAt(sort: Desc)])
-  @@index([externalMatchId])
-  @@index([apiSportsEventId])
-  @@index([sport, result])
-  @@index([market, result])
   @@index([settledAt])
   @@map("bets")
+}
+
+model BetLeg {
+  id                Int            @id @default(autoincrement())
+  betId             Int
+  externalMatchId   Int?
+  apiSportsEventId  String?        @db.VarChar(50)
+  tsdbEventId       String?        @db.VarChar(50)
+  // === CONTEXTO DO EVENTO (SNAPSHOT) ===
+  sport             String         @db.VarChar(50)
+  league            String         @db.VarChar(100)
+  eventDescription  String         @db.VarChar(255)
+  eventDate         DateTime?
+  homeTeam          String?        @db.VarChar(100)
+  awayTeam          String?        @db.VarChar(100)
+  homeTeamBadge     String?        @db.VarChar(255)
+  awayTeamBadge     String?        @db.VarChar(255)
+  leagueBadge       String?        @db.VarChar(255)
+  leagueBadgeSource LogoSource?
+  // === INFORMAÇÕES DO MERCADO ===
+  market            String         @db.VarChar(100)
+  marketCategory    String         @db.VarChar(100)
+  marketSub         String?        @db.VarChar(100)
+  selection         String         @db.VarChar(100)
+  odd               Decimal        @db.Decimal(10, 2)
+  status            BetLegStatus   @default(OPEN)
+  settledAt         DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  bet               Bets           @relation(fields: [betId], references: [id], onDelete: Cascade)
+  externalMatch     ExternalMatch? @relation(fields: [externalMatchId], references: [id])
+
+  @@index([betId])
+  @@index([externalMatchId])
+  @@index([status])
+  @@index([apiSportsEventId])
+  @@index([sport, status])
+  @@index([market, status])
+  @@map("bet_legs")
 }
 
 //=============================================================
@@ -605,7 +639,7 @@ model ExternalMatch {
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
   // === RELACIONAMENTO ===
-  bets                 Bets[] // Uma partida pode ter N apostas
+  betLegs              BetLeg[] // Uma partida pode ter N seleções de apostas
   matchStatistics      MatchStatistic[] // Estatísticas estruturadas
   matchEvents          MatchEvent[] // Eventos
   matchLineups         MatchLineup[] // Escalações

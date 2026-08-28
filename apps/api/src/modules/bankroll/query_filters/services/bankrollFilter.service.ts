@@ -89,18 +89,28 @@ export class BankrollFilterService {
       where.result = filters.result;
     }
 
+    if (filters.status) {
+      where.status = filters.status;
+    }
+
+    const legWhere: Prisma.BetLegWhereInput = {};
+
     if (filters.modality) {
-      where.sport = {
+      legWhere.sport = {
         contains: filters.modality,
         mode: 'insensitive',
       };
     }
 
     if (filters.market) {
-      where.market = {
+      legWhere.market = {
         contains: filters.market,
         mode: 'insensitive',
       };
+    }
+
+    if (Object.keys(legWhere).length > 0) {
+      where.legs = { some: legWhere };
     }
 
     // Filtro de data
@@ -124,6 +134,7 @@ export class BankrollFilterService {
         take,
         orderBy: orderBy ?? { createdAt: 'desc' },
         include: {
+          legs: true,
           bankroll: {
             select: {
               id: true,

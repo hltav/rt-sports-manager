@@ -1,4 +1,5 @@
 import {
+  BetStatusEnum,
   EventStatusEnum,
   OperationTypeEnum,
   ResultEnum,
@@ -19,7 +20,8 @@ export const EventFilterSchema = z.object({
   bankrollId: z.number().int().optional(),
   userId: z.number().int().optional(),
   result: ResultEnum.optional(),
-  status: EventStatusEnum.optional(),
+  status: BetStatusEnum.optional(),
+  matchStatus: EventStatusEnum.optional(),
   modality: z.string().optional(),
   market: z.string().optional(),
   startDate: z.coerce.date().optional(),

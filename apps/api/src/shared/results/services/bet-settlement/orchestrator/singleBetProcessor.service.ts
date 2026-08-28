@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { BetWithExternalMatch } from '../types/betWithExternal.types';
-import { MatchStatus, Result } from '@prisma/client';
+import { BetType, MatchStatus, Result } from '@prisma/client';
 import { EventLiveScoreDTO } from './../../../../../shared/thesportsdb-api/schemas/live/eventLiveScore.schema';
 import { BetSettlementService } from '../../betSettlement.service';
 import { ValidateEventService } from '../settlement/validateEvent.service';
@@ -24,8 +24,16 @@ export class SingleBetService {
       canonicalStatus: MatchStatus;
     },
   ): Promise<Result | null> {
+    if (bet.betType === BetType.MULTIPLE || bet.legs.length !== 1) {
+      this.logger.debug(
+        `Skipping automatic settlement for non-single ticket ${bet.id}`,
+      );
+      return null;
+    }
+
+    const leg = bet.legs[0];
     const eventData: EventLiveScoreDTO = {
-      ...bet,
+      ...leg,
       intHomeScore: scores.homeScore.toString(),
       intAwayScore: scores.awayScore.toString(),
       strStatus: scores.canonicalStatus,
@@ -33,8 +41,8 @@ export class SingleBetService {
       awayScoreHT: scores.awayScoreHT,
       homeScoreFT: scores.homeScore,
       awayScoreFT: scores.awayScore,
-      optionMarket: bet.selection,
-    } as EventLiveScoreDTO;
+      optionMarket: leg.selection,
+    } as unknown as EventLiveScoreDTO;
 
     // Validar dados
     const validation = this.validateEventService.validateEventData(eventData);

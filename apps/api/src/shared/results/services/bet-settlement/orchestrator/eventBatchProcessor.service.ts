@@ -36,7 +36,13 @@ export class EventBatchProcessorService {
       // ========================================
       // 0️⃣ SHORT-CIRCUIT: se já FINALIZADO no DB (API-Sports lock)
       // ========================================
-      const em = betRef.externalMatch;
+      const primaryLeg = betRef.legs[0];
+      if (!primaryLeg) {
+        stats.skipped += bets.length;
+        return stats;
+      }
+
+      const em = primaryLeg?.externalMatch;
 
       const isDbFinishedByApiSports =
         em?.status === MatchStatus.FINISHED && em?.apiSource === 'api-sports';
@@ -70,8 +76,7 @@ export class EventBatchProcessorService {
       // ========================================
       // 1️⃣ VALIDAÇÃO: Sem tsdbEventId → Pula (aguarda fluxo externalMatch)
       // ========================================
-      const tsdbEventId =
-        betRef.tsdbEventId ?? betRef.externalMatch?.tsdbEventId;
+      const tsdbEventId = primaryLeg?.tsdbEventId ?? em?.tsdbEventId;
 
       if (!tsdbEventId) {
         this.logger.debug(
@@ -89,7 +94,7 @@ export class EventBatchProcessorService {
       );
 
       const resolvedData = await this.dataResolver.resolveEventData(
-        betRef.sport,
+        primaryLeg.sport,
         tsdbEventId,
       );
 
@@ -132,7 +137,7 @@ export class EventBatchProcessorService {
       let homeScoreHT = 0;
       let awayScoreHT = 0;
 
-      if (betRef.externalMatchId) {
+      if (primaryLeg.externalMatchId) {
         const syncResult = await this.externalMatch.syncExternalMatch(
           betRef,
           tsdbEventId,
@@ -177,7 +182,7 @@ export class EventBatchProcessorService {
   ): Promise<SettlementStats> {
     const bets = await this.prisma.bets.findMany({
       where: { id: { in: betIds } },
-      include: { externalMatch: true },
+      include: { legs: { include: { externalMatch: true } } },
     });
 
     if (!bets.length) return createStats();
