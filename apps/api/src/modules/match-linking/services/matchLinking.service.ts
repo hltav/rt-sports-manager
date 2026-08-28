@@ -1,6 +1,6 @@
 import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from './../../../libs/database';
-import { Bets } from '@prisma/client';
+import { BetLeg, Bets } from '@prisma/client';
 import { SoccerService } from './../../../shared/api-sports/api/soccer/services/soccer.service';
 import { CreateMatchService } from '../../matchs/services/createMatchs.service';
 import { mapStrStatusToMatchStatus } from './../../../shared/thesportsdb-api/helpers/mapStatusToEvent.helper';
@@ -30,24 +30,25 @@ export class MatchLinkingService {
   async processPendingBets(limit = 50): Promise<void> {
     this.logger.log(`🔍 Buscando apostas pendentes (limite: ${limit})`);
 
-    const pendingBets = await this.prisma.bets.findMany({
+    const pendingLegs = await this.prisma.betLeg.findMany({
       where: {
         homeTeam: { not: null },
         awayTeam: { not: null },
         eventDate: { not: null },
         sport: 'Soccer',
+        bet: { status: 'OPEN' },
       },
       take: limit,
       orderBy: { createdAt: 'desc' },
-      select: { id: true }, // ← só precisa do ID agora
+      select: { betId: true },
     });
 
-    if (pendingBets.length === 0) {
+    if (pendingLegs.length === 0) {
       this.logger.log('✅ Nenhuma aposta pendente');
       return;
     }
 
-    const betIds = pendingBets.map((b) => b.id);
+    const betIds = [...new Set(pendingLegs.map((b) => b.betId))];
     const { queued } = await this.queueService.enqueueLinkBetBatch(betIds);
 
     this.logger.log(`📬 ${queued} link-bet jobs enqueued`);
@@ -55,7 +56,10 @@ export class MatchLinkingService {
 
   // Chamada pelo worker
   async linkBetToMatchById(betId: number): Promise<void> {
-    const bet = await this.prisma.bets.findUnique({ where: { id: betId } });
+    const bet = await this.prisma.bets.findUnique({
+      where: { id: betId },
+      include: { legs: true },
+    });
     if (!bet) {
       this.logger.warn(`Bet ${betId} not found`);
       return;
@@ -64,17 +68,18 @@ export class MatchLinkingService {
   }
 
   // Processa uma aposta específica
-  async linkBetToMatch(bet: Bets): Promise<void> {
-    if (!bet.homeTeam || !bet.awayTeam || !bet.eventDate) {
+  async linkBetToMatch(bet: Bets & { legs: BetLeg[] }): Promise<void> {
+    const leg = bet.legs[0];
+    if (!leg?.homeTeam || !leg.awayTeam || !leg.eventDate) {
       this.logger.warn(`⚠️  Bet ${bet.id} sem dados suficientes para matching`);
       return;
     }
 
     const criteria: MatchCriteria = {
-      homeTeam: bet.homeTeam,
-      awayTeam: bet.awayTeam,
-      league: bet.league,
-      eventDate: bet.eventDate,
+      homeTeam: leg.homeTeam,
+      awayTeam: leg.awayTeam,
+      league: leg.league,
+      eventDate: leg.eventDate,
     };
 
     this.logger.log(
@@ -84,7 +89,7 @@ export class MatchLinkingService {
     // 1. Verifica se já existe ExternalMatch compatível no banco
     const existingMatch = await this.findExistingMatch(criteria);
     if (existingMatch) {
-      await this.linkBet(bet.id, existingMatch.id);
+      await this.linkLeg(leg.id, existingMatch.id);
       this.logger.log(
         `✅ Bet ${bet.id} vinculada ao match existente ${existingMatch.id}`,
       );
@@ -130,7 +135,7 @@ export class MatchLinkingService {
     });
 
     // 4. Vincula a aposta ao match criado
-    await this.linkBet(bet.id, newMatch.id);
+    await this.linkLeg(leg.id, newMatch.id);
     this.logger.log(`✅ Bet ${bet.id} vinculada ao novo match ${newMatch.id}`);
   }
 
@@ -227,9 +232,9 @@ export class MatchLinkingService {
   }
 
   // Vincula bet ao match
-  private async linkBet(betId: number, matchId: number): Promise<void> {
-    await this.prisma.bets.update({
-      where: { id: betId },
+  private async linkLeg(legId: number, matchId: number): Promise<void> {
+    await this.prisma.betLeg.update({
+      where: { id: legId },
       data: { externalMatchId: matchId },
     });
   }

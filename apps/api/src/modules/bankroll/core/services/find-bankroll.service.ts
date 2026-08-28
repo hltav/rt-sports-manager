@@ -39,11 +39,14 @@ export class FindBankrollService {
         date: true,
         bets: {
           select: {
-            eventDescription: true,
             stake: true,
-            odd: true,
+            totalOdds: true,
             potentialReturn: true,
             actualReturn: true,
+            legs: {
+              take: 1,
+              select: { eventDescription: true },
+            },
           },
         },
       },

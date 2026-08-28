@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Bets, MatchStatus, Result } from '@prisma/client';
+import { BetStatus, MatchStatus } from '@prisma/client';
 import { EventMarketAnalysis } from './../../../../../shared/results/analysis';
+import { BetWithExternalMatch } from '../types/betWithExternal.types';
 
 @Injectable()
 export class CanFinalizeBetService {
@@ -9,16 +10,19 @@ export class CanFinalizeBetService {
   constructor() {}
 
   public canFinalizeBet(
-    bet: Bets,
+    bet: BetWithExternalMatch,
     eventStatus: MatchStatus,
     analysis: EventMarketAnalysis,
   ): boolean {
-    if (!analysis.shouldUpdate || bet.result !== Result.pending) {
+    if (!analysis.shouldUpdate || bet.status !== BetStatus.OPEN) {
       return false;
     }
 
+    const leg = bet.legs[0];
+    if (!leg) return false;
+
     const isFirstHalfMarket =
-      bet.market.includes('1º Tempo') || bet.market.includes('HT');
+      leg.market.includes('1º Tempo') || leg.market.includes('HT');
     // 1. Se a partida terminou, TUDO pode ser finalizado
     if (eventStatus === MatchStatus.FINISHED) {
       return true;

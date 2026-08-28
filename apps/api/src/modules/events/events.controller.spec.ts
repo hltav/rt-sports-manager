@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { EventsController } from './events.controller';
-import { PrismaService } from './../../libs/database/prisma';;
+import { PrismaService } from './../../libs/database/prisma';
 import { EventsService } from './events.service';
 
 describe('EventsController', () => {

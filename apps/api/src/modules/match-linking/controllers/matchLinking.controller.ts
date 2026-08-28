@@ -31,6 +31,7 @@ export class MatchLinkingController {
   async processBet(@Param('id', ParseIntPipe) betId: number) {
     const bet = await this.matchLinkingService['prisma'].bets.findUnique({
       where: { id: betId },
+      include: { legs: true },
     });
 
     if (!bet) {

@@ -1,4 +1,5 @@
 import {
+  BetLeg,
   Prisma,
   Bets,
   ExternalMatch,
@@ -6,15 +7,19 @@ import {
 } from '@prisma/client';
 
 export type BetWithExternalMatch = Bets & {
-  externalMatch?: ExternalMatch | null;
+  legs: Array<BetLeg & { externalMatch?: ExternalMatch | null }>;
   externalMatchDetails?: ExternalMatchDetails | null;
 };
 
 export type BetWithExternalMatchDetails = Prisma.BetsGetPayload<{
   include: {
-    externalMatch: {
+    legs: {
       include: {
-        externalMatchDetails: true;
+        externalMatch: {
+          include: {
+            externalMatchDetails: true;
+          };
+        };
       };
     };
   };

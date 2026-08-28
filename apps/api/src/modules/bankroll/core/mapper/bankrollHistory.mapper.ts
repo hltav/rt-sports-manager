@@ -39,9 +39,11 @@ export class BankrollHistoryResponseMapper {
       description: history.description ?? undefined,
       bets: history.bets
         ? {
-            eventDescription: history.bets.eventDescription,
+            eventDescription:
+              history.bets.legs?.[0]?.eventDescription ??
+              `Ticket ${history.eventId ?? history.id}`,
             stake: money(history.bets.stake),
-            odd: money(history.bets.odd),
+            odd: money(history.bets.totalOdds),
             potentialReturn: money(history.bets.potentialReturn),
             actualReturn: money(history.bets.actualReturn),
           }

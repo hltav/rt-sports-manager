@@ -1,7 +1,7 @@
 import {
-    ArgumentsHost,
-    NotFoundException,
-    UnauthorizedException,
+  ArgumentsHost,
+  NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { SilentExceptionFilter } from '../../filter/exception.filter';
 

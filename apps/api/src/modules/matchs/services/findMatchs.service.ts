@@ -15,12 +15,19 @@ export class FindMatchService {
     const match = await this.prisma.externalMatch.findUnique({
       where: { id },
       include: {
-        bets: {
+        betLegs: {
           select: {
             id: true,
-            result: true,
-            stake: true,
+            status: true,
             odd: true,
+            bet: {
+              select: {
+                id: true,
+                result: true,
+                stake: true,
+                totalOdds: true,
+              },
+            },
           },
         },
       },
@@ -81,7 +88,7 @@ export class FindMatchService {
         orderBy: { eventDate: 'desc' },
         include: {
           _count: {
-            select: { bets: true },
+            select: { betLegs: true },
           },
         },
       }),

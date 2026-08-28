@@ -33,11 +33,19 @@ export const GetBankrollHistorySchema = CreateBankrollHistorySchema.extend({
   date: z.coerce.date(),
   bets: z
     .object({
-      eventDescription: z.string(),
+      eventDescription: z.string().optional(),
       stake: decimalSchema,
-      odd: decimalSchema,
+      totalOdds: decimalSchema.optional(),
+      odd: decimalSchema.optional(),
       potentialReturn: decimalSchema,
       actualReturn: optionalDecimalSchema,
+      legs: z
+        .array(
+          z.object({
+            eventDescription: z.string(),
+          }),
+        )
+        .optional(),
     })
     .optional()
     .nullable(),

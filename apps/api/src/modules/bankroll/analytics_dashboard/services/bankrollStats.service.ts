@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService, Decimal } from './../../../../libs/database';
-import { Result } from '@prisma/client';
+import { BetResult } from '@prisma/client';
 import { BankrollStatsDTO } from '../dto/analytics_dashboard.dto';
 
 export type EventStreakItem = {
   id: number;
-  result: Result;
+  result: BetResult | null;
 };
 
 @Injectable()
@@ -20,7 +20,7 @@ export class BankrollStatsService {
       where: { bankrollId, userId },
       select: {
         id: true,
-        odd: true,
+        totalOdds: true,
         stake: true,
         actualReturn: true,
         result: true,
@@ -35,9 +35,9 @@ export class BankrollStatsService {
     // ---- CONTAGENS ----
     const totalBets = events.length;
 
-    const wonBets = events.filter((e) => e.result === 'win').length;
-    const lostBets = events.filter((e) => e.result === 'lose').length;
-    const pendingBets = events.filter((e) => e.result === 'pending').length;
+    const wonBets = events.filter((e) => e.result === BetResult.WON).length;
+    const lostBets = events.filter((e) => e.result === BetResult.LOST).length;
+    const pendingBets = events.filter((e) => e.result === null).length;
 
     // ---- WIN RATE ----
     const winRate = new Decimal(wonBets).div(totalBets);
@@ -58,7 +58,7 @@ export class BankrollStatsService {
       .div(totalBets);
 
     const avgOdds = events
-      .reduce((acc, e) => acc.plus(e.odd), new Decimal(0))
+      .reduce((acc, e) => acc.plus(e.totalOdds), new Decimal(0))
       .div(totalBets);
 
     // ---- BIGGEST WIN / LOSS ----
@@ -131,10 +131,10 @@ export class BankrollStatsService {
     const sorted = [...events].sort((a, b) => a.id - b.id);
 
     for (const e of sorted) {
-      if (e.result === 'win') {
+      if (e.result === BetResult.WON) {
         current = current >= 0 ? current + 1 : 1;
         longestWin = Math.max(longestWin, current);
-      } else if (e.result === 'lose') {
+      } else if (e.result === BetResult.LOST) {
         current = current <= 0 ? current - 1 : -1;
         longestLose = Math.min(longestLose, current);
       }

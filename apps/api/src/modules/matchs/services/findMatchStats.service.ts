@@ -16,7 +16,7 @@ export class FindMatchStatsService {
     const match = await this.findMatchs.findOne(matchId);
 
     const stats = await this.prisma.bets.aggregate({
-      where: { externalMatchId: matchId },
+      where: { legs: { some: { externalMatchId: matchId } } },
       _count: { id: true },
       _sum: {
         stake: true,
@@ -27,7 +27,7 @@ export class FindMatchStatsService {
 
     const betsGrouped = await this.prisma.bets.groupBy({
       by: ['result'],
-      where: { externalMatchId: matchId },
+      where: { legs: { some: { externalMatchId: matchId } } },
       _count: { id: true },
     });
 
@@ -39,7 +39,7 @@ export class FindMatchStatsService {
       totalProfit: stats._sum.profit || 0,
       betsByResult: betsGrouped.reduce(
         (acc, group) => {
-          acc[group.result] = group._count.id;
+          acc[group.result ?? 'OPEN'] = group._count.id;
           return acc;
         },
         {} as Record<string, number>,
