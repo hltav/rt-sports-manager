@@ -56,6 +56,9 @@ jobs:
     name: API validation
     runs-on: ubuntu-latest
 
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/rt_sports_ci
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
