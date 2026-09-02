@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { BetResult, BetStatus } from '@prisma/client';
+import { BetResult, BetStatus } from 'src/generated/prisma/client';
 import { CreateBetDTO, UpdateBetDTO } from './dto/create-event.dto';
 import { CreateBetService } from './services/createBet.service';
 import { DeleteBetService } from './services/deleteBet.service';

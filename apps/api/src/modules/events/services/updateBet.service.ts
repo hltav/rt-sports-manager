@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { BetResult, BetStatus, Prisma } from '@prisma/client';
+import { BetResult, BetStatus, Prisma } from 'src/generated/prisma/client';
 import { PrismaService, Decimal } from './../../../libs/database';
 import { UpdateBankrollService } from './../../../modules/bankroll/core/services/update-bankroll.service';
 import { UpdateBetDTO, UpdateBetSchema } from '../dto/create-event.dto';

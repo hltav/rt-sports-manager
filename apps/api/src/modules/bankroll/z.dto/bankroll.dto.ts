@@ -6,7 +6,7 @@ import {
   BetStatus,
   MatchStatus,
   OperationType,
-} from '@prisma/client';
+} from 'src/generated/prisma/client';
 
 // HELPERS
 export const optionalDecimalSchema = decimalSchema.optional().nullable();

@@ -24,7 +24,7 @@ import {
 } from './z.dto';
 import { PatchBankrollDTO } from './z.dto/update-bankroll.dto';
 import { FindBankrollHistoryService } from './core/services/findBankrollHistory.service';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 
 @Controller('bankrolls')
 @UseGuards(JwtAuthGuard, RolesGuard)

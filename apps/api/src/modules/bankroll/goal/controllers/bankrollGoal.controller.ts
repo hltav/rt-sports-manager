@@ -16,7 +16,7 @@ import { FastifyRequest } from 'fastify';
 import { BankrollGoalService } from '../services/bankrollGoal.service';
 import { JwtAuthGuard, RolesGuard, Roles } from '../../../../libs';
 import { CreateBankrollGoalDTO, UpdateBankrollGoalDTO } from '../dto/goal.dto';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 
 interface RequestWithUser extends FastifyRequest {
   user: {

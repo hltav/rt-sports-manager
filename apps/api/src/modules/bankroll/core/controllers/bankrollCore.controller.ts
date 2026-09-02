@@ -24,7 +24,7 @@ import {
   GetBankrollHistoryDTO,
 } from '../../z.dto';
 import { FindBankrollHistoryService } from '../services/findBankrollHistory.service';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 
 @Controller('bankrolls')
 @UseGuards(JwtAuthGuard, RolesGuard)

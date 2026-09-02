@@ -1,4 +1,4 @@
-import cookie from '@fastify/cookie';
+import { fastifyCookie } from '@fastify/cookie';
 import Fastify, { FastifyInstance } from 'fastify';
 import { AuthCookieService } from '../../services/authCookies.service';
 
@@ -14,7 +14,7 @@ describe('AuthCookieService - integration', () => {
     process.env.NODE_ENV = 'production';
 
     app = Fastify();
-    await app.register(cookie);
+    await app.register(fastifyCookie);
 
     service = new AuthCookieService();
 
@@ -114,7 +114,7 @@ describe('AuthCookieService - integration', () => {
     process.env.NODE_ENV = 'development';
 
     app = Fastify();
-    await app.register(cookie);
+    await app.register(fastifyCookie);
 
     service = new AuthCookieService();
 

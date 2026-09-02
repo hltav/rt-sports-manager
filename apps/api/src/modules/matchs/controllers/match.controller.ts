@@ -12,7 +12,7 @@ import {
   HttpStatus,
   UseGuards,
 } from '@nestjs/common';
-import { MatchStatus } from '@prisma/client';
+import { MatchStatus } from 'src/generated/prisma/client';
 import { CreateMatchDTO, UpdateMatchDTO } from '../dto';
 import { MatchService } from '../match.service';
 import { JwtAuthGuard, RolesGuard } from '../../../libs';

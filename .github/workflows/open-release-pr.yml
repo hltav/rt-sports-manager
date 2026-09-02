@@ -1,0 +1,98 @@
+name: Open release PR
+
+on:
+  push:
+    branches:
+      - develop
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: open-release-pr-develop-master
+  cancel-in-progress: false
+
+jobs:
+  open-release-pr:
+    name: Open develop to master PR
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ensure release PR exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -eu
+
+          if [ "$REF_NAME" != "develop" ]; then
+            echo "Not running for develop; nothing to do."
+            exit 0
+          fi
+
+          AHEAD_BY="$(
+            gh api "repos/${REPOSITORY}/compare/master...develop" \
+              --jq '.ahead_by'
+          )"
+
+          if [ "$AHEAD_BY" = "0" ]; then
+            echo "develop and master are aligned; no release PR needed."
+            exit 0
+          fi
+
+          echo "develop is ${AHEAD_BY} commit(s) ahead of master."
+
+          EXISTING_RELEASE_PR="$(
+            gh pr list \
+              --repo "$REPOSITORY" \
+              --state open \
+              --base master \
+              --head "${REPOSITORY_OWNER}:develop" \
+              --json number,url \
+              --jq '.[0].url // ""'
+          )"
+
+          if [ -n "$EXISTING_RELEASE_PR" ]; then
+            echo "Release PR already exists: ${EXISTING_RELEASE_PR}"
+            exit 0
+          fi
+
+          BODY_FILE="${RUNNER_TEMP}/release-pr-body.md"
+
+          cat > "$BODY_FILE" <<'BODY'
+          ## Release
+
+          PR automatico de promocao de `develop` para `master`.
+
+          ## Branch flow
+
+          - [ ] Este PR e uma feature/fix/chore destinada a `develop`.
+          - [x] Este e um PR de release com origem `develop` e destino `master`.
+          - [x] Este PR nao pula o fluxo obrigatorio entre `develop` e `master`.
+
+          ## Objetivo
+
+          Consolidar em `master` as alteracoes ja revisadas e integradas em `develop`.
+
+          ## Validation
+
+          Este PR deve respeitar todos os checks obrigatorios de CI antes do merge.
+
+          ## Impacto
+
+          O impacto deste release corresponde a soma das alteracoes ja integradas em `develop`.
+
+          ## Rollback
+
+          Em caso de regressao, realizar rollback do merge de release ou dos commits especificos responsaveis pela falha.
+          BODY
+
+          gh pr create \
+            --repo "$REPOSITORY" \
+            --base master \
+            --head develop \
+            --title "release: develop -> master" \
+            --body-file "$BODY_FILE"

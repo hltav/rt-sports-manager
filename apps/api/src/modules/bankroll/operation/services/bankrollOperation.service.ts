@@ -5,7 +5,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { PrismaService, Decimal } from '../../../../libs/database';
-import { OperationType } from '@prisma/client';
+import { OperationType } from 'src/generated/prisma/client';
 import { GetOperationDTO, CreateOperationDTO } from '../dto/operation.dto';
 
 @Injectable()

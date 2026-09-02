@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { CacheService } from './../../../../libs/services/cache/cache.service';
 import { UsersService } from './../../../../modules/users/users.service';
 import { GetUserDTO, UpdateUserDTO } from './../../../../libs/common/dto/user';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 
 @Injectable()
 export class UsersUpdaterService {

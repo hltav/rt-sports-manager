@@ -42,8 +42,9 @@ export default tseslint.config(
   {
     ignores: [
       'dist/**',
+      'apps/api/dist/**',
       'node_modules/**',
-      'scripts/**',
+      'apps/api/src/generated/**',
       '.eslintrc',
       'jest.config.js',
     ],
@@ -71,5 +72,13 @@ export default tseslint.config(
       '@typescript-eslint/no-floating-promises': 'warn',
       '@typescript-eslint/no-unsafe-argument': 'warn',
     },
+  },
+  {
+    files: ['apps/api/scripts/**/*.ts'],
+    ...tseslint.configs.disableTypeChecked,
+  },
+  {
+    files: ['apps/api/test/**/*.js'],
+    ...tseslint.configs.disableTypeChecked,
   },
 );

@@ -10,7 +10,7 @@ import {
   NextEventsResponseSchema,
 } from '../schemas/nextEvent/nextEvent.schema';
 import { CACHE_TTL } from './../../../libs/utils/cache.constants';
-import { MatchStatus } from '@prisma/client';
+import { MatchStatus } from 'src/generated/prisma/client';
 
 @Injectable()
 export class TheSportsDbEventsService {

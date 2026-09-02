@@ -12,7 +12,7 @@ interface PerformanceSnapshot {
 export class PerformanceService {
   private snapshots: PerformanceSnapshot[] = [];
   private readonly MAX_SNAPSHOTS = 1440; // 24h with 1min interval
-  private snapshotInterval: NodeJS.Timeout;
+  private snapshotInterval?: NodeJS.Timeout;
 
   constructor(private prisma: PrismaService) {
     this.startPerformanceMonitoring();

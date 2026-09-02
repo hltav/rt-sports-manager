@@ -6,10 +6,10 @@ import {
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
 import { join } from 'path';
-import multipart from '@fastify/multipart';
+import { fastifyMultipart } from '@fastify/multipart';
 import fastifyStatic from '@fastify/static';
 import cors from '@fastify/cors';
-import cookie from '@fastify/cookie';
+import { fastifyCookie } from '@fastify/cookie';
 import { AppModule } from './app.module';
 import { ConfigService } from '@nestjs/config';
 import { LoggingService } from './modules/monitoring/services/logging.service';
@@ -66,10 +66,10 @@ async function bootstrap() {
   );
 
   // 🍪 Cookies
-  await app.register(cookie);
+  await app.register(fastifyCookie);
 
   // 📦 Upload de arquivos
-  await app.register(multipart, {
+  await app.register(fastifyMultipart, {
     limits: {
       fileSize: 4 * 1024 * 1024, // 4 MB
       files: 1,
@@ -80,8 +80,8 @@ async function bootstrap() {
   await app.register(fastifyStatic, {
     root: join(process.cwd(), 'public', 'uploads', 'avatars'),
     prefix: '/uploads/avatars/',
-    setHeaders: (res) => {
-      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    setHeaders: (reply) => {
+      reply.header('Cross-Origin-Resource-Policy', 'cross-origin');
     },
   });
 

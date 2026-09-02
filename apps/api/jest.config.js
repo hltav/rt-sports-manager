@@ -13,8 +13,18 @@ module.exports = {
   setupFilesAfterEnv: ['<rootDir>/test/setup.ts'],
 
   transform: {
-  '^.+\\.ts$': ['ts-jest', { tsconfig: 'tsconfig.jest.json' }],
-},
+    '^.+\\.ts$': ['ts-jest', { tsconfig: 'tsconfig.jest.json' }],
+    '^.+\\.js$': [
+      'babel-jest',
+      {
+        plugins: [
+          require.resolve('./test/babel-transform-import-meta-url.js'),
+          '@babel/plugin-transform-modules-commonjs',
+        ],
+      },
+    ],
+  },
+  transformIgnorePatterns: ['/node_modules/(?!@nestjs/)'],
 
   // Equivalente ao alias/path mapping
   moduleNameMapper: {

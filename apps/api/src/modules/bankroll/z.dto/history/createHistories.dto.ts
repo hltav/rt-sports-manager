@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { decimalSchema } from '../../../../libs/common/dto/decimalSchema.interface';
 import { SafeInfer } from '../../../../types/zod';
-import { OperationType } from '@prisma/client';
+import { OperationType } from 'src/generated/prisma/client';
 
 export const HistoryTypeEnum = z.nativeEnum(OperationType);
 

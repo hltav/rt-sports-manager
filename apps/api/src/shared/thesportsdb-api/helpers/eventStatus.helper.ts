@@ -1,4 +1,4 @@
-import { MatchStatus } from '@prisma/client';
+import { MatchStatus } from 'src/generated/prisma/client';
 
 export function parseEventStatus(status: MatchStatus) {
   return {

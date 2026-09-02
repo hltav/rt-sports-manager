@@ -1,5 +1,5 @@
-import { Result } from '@prisma/client';
-import { analyzeHandicapPorTempo } from './../../shared/results/analysis';
+import { Result } from 'src/generated/prisma/client';
+import { analyzeHandicapPorTempo } from '../../src/shared/results/analysis';
 
 // Helper local que replica a lógica do analyzer para gerar o EXPECTED
 function computeExpectedFromDetails(

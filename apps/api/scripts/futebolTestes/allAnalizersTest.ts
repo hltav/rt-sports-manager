@@ -1,5 +1,5 @@
 // src/scripts/futebolTestes/allAnalyzersTest.ts
-import { MatchStatus, Result } from '@prisma/client';
+import { MatchStatus, Result } from 'src/generated/prisma/client';
 
 // Ajuste o path conforme seu projeto.
 // A ideia é exportar tudo por um barrel (ex: shared/results/analysis/index.ts)
@@ -16,7 +16,7 @@ import {
   analyzeVenceSemSofrerGol,
   analyzeVencedorPrimeiroTempo,
   analyzeVencedor2oTempo,
-} from '../../shared/results/analysis';
+} from '../../src/shared/results/analysis';
 
 type Expected = {
   result: Result;

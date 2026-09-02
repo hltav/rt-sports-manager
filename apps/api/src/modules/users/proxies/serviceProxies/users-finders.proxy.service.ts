@@ -2,7 +2,7 @@ import { Injectable, ForbiddenException } from '@nestjs/common';
 import { CacheService } from '../../../../libs/services/cache/cache.service';
 import { GetUserDTO, UserWithClientData } from './../../../../libs';
 import { UsersService } from './../../../users/users.service';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 
 export type AuthContext = {
   id: number;

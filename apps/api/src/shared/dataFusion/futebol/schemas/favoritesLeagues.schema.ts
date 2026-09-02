@@ -1,4 +1,4 @@
-import { LogoSource, LeagueSource } from '@prisma/client';
+import { LogoSource, LeagueSource } from 'src/generated/prisma/client';
 import { z } from 'zod';
 
 const LeagueSourceSchema = z.nativeEnum(LeagueSource);

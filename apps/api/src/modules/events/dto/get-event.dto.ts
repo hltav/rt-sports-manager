@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { BetLegStatus, BetResult, BetStatus, BetType } from '@prisma/client';
+import {
+  BetLegStatus,
+  BetResult,
+  BetStatus,
+  BetType,
+} from 'src/generated/prisma/client';
 import { decimalSchema } from '../../../libs/common/dto/decimalSchema.interface';
 import { SafeInfer } from '../../../types/zod';
 

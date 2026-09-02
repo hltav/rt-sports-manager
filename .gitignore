@@ -7,6 +7,7 @@ apps/*/dist
 apps/*/node_modules
 apps/*/build
 apps/*/.next
+apps/api/src/generated/
 packages/*/dist
 packages/*/node_modules
 packages/*/build

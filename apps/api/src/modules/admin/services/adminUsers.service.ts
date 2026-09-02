@@ -1,5 +1,5 @@
 import { Injectable, ForbiddenException } from '@nestjs/common';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { UsersService } from './../../../modules/users/users.service';
 import { AuthContext } from './../../../modules/users/proxies/serviceProxies/users-finders.proxy.service';
 import { UpdateUserDTO, GetUserDTO } from './../../../libs';

@@ -3,7 +3,7 @@ import { LookupEvent } from './../../../shared/thesportsdb-api/schemas/allEvents
 import { LiveScoreEvent } from './../../../shared/thesportsdb-api/schemas/live/liveScore.schema';
 import { TheSportsDbEventsService } from './../../../shared/thesportsdb-api/services/events-thesportsdb.service';
 import { mapStrStatusToMatchStatus } from './../../../shared/thesportsdb-api/helpers/mapStatusToEvent.helper';
-import { MatchStatus } from '@prisma/client';
+import { MatchStatus } from 'src/generated/prisma/client';
 
 interface ResolvedEventData {
   event: LiveScoreEvent | LookupEvent;

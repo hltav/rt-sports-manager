@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { ExecutionContext, ForbiddenException, Type } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.hoisted(() => {

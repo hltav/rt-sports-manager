@@ -1,6 +1,11 @@
 /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return, @typescript-eslint/require-await */
 import { describe, expect, it, jest } from '@jest/globals';
-import { BetLegStatus, BetResult, BetStatus, BetType } from '@prisma/client';
+import {
+  BetLegStatus,
+  BetResult,
+  BetStatus,
+  BetType,
+} from 'src/generated/prisma/client';
 import { Decimal } from '../../../libs/database';
 import { CreateBetSchema, UpdateBetSchema } from '../dto/create-event.dto';
 import { CreateBetService } from '../services/createBet.service';

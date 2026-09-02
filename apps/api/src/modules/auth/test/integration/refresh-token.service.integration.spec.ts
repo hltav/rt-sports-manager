@@ -7,7 +7,7 @@ import { JwtPayload } from '../../dto/jwt-payload.dto';
 import { RefreshTokenService } from '../../services/refreshToken.service';
 import { describe, beforeAll, it, expect, afterEach } from '@jest/globals';
 import { jest } from '@jest/globals';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { CryptoService } from '../../../../libs/crypto/services/crypto.service';
 
 describe('RefreshTokenService - Unit', () => {
@@ -17,7 +17,10 @@ describe('RefreshTokenService - Unit', () => {
 
   // Mock functions
   const mockJwtVerify = jest.fn();
-  const mockJwtSign = jest.fn();
+  const mockJwtSign =
+    jest.fn<
+      (payload: JwtPayload, options?: { expiresIn?: string }) => string
+    >();
   const mockFindAuthRefreshUserByIdSystem = jest.fn() as jest.MockedFunction<
     UsersService['findAuthRefreshUserByIdSystem']
   >;
@@ -78,7 +81,7 @@ describe('RefreshTokenService - Unit', () => {
 
     mockJwtVerify.mockReturnValue(mockPayload);
     mockJwtSign.mockImplementation(
-      (payload: JwtPayload, options?: { expiresIn: string }) =>
+      (payload, options) =>
         `${options?.expiresIn}-${payload.role}-${payload.sub}`,
     );
     mockComparePassword.mockResolvedValue(true);

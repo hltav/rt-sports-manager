@@ -7,7 +7,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { Reflector } from '@nestjs/core';
 import { Request } from './../../../libs/common/interface/request.interface';
 import { IS_PUBLIC_KEY } from '../decorator/public.decorator';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {

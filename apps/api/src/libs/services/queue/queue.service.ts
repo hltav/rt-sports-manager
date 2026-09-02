@@ -1,6 +1,6 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Queue, Job } from 'bullmq';
-import { MatchStatus } from '@prisma/client';
+import { MatchStatus } from 'src/generated/prisma/client';
 import { PrismaService } from './../../../libs/database';
 import {
   FREQUENT_JOBS_QUEUE,
@@ -319,7 +319,7 @@ export class QueueService {
       progress: job.progress,
       attemptsMade: job.attemptsMade,
       failedReason: job.failedReason,
-      stacktrace: job.stacktrace,
+      stacktrace: job.stacktrace ?? undefined,
       timestamp: job.timestamp,
       processedOn: job.processedOn,
       finishedOn: job.finishedOn,

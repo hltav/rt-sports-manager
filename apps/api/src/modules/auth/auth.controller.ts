@@ -23,7 +23,7 @@ import { FastifyReply } from 'fastify';
 import { SilentJwtAuthGuard } from './guards/silentJwtAuthGuard.guard';
 import { Request } from './../../libs/common/interface/request.interface';
 import { AuthCookieService } from './services/authCookies.service';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { ZodValidationPipe } from './../../libs/utils/zodValidation.pipe';
 
 interface AuthenticatedRequest extends Request {

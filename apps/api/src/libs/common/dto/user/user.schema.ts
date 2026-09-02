@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ClientDataSchema } from '../../../../modules/client-data/dto/client-data.schema';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { EmailVerificationSchema } from './emailVerified.dto';
 import { SafeInfer } from './../../../../types/zod';
 

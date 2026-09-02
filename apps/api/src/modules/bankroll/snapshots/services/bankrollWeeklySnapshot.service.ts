@@ -5,7 +5,7 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { PrismaService, Decimal } from './../../../../libs/database';
-import { Prisma, WeeklySnapshot } from '@prisma/client';
+import { Prisma, WeeklySnapshot } from 'src/generated/prisma/client';
 import {
   GetWeeklySnapshotDTO,
   CreateWeeklySnapshotDTO,

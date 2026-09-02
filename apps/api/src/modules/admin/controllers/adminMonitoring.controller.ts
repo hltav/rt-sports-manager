@@ -1,5 +1,5 @@
 import { UseGuards, Controller, Get, Query } from '@nestjs/common';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { JwtAuthGuard, RolesGuard, Roles } from '../../../libs';
 import { MetricsService } from '../../monitoring/services/metrics.service';
 import { PerformanceService } from '../../monitoring/services/performance.service';

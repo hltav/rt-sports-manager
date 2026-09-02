@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { BetStatus, MatchStatus } from '@prisma/client';
+import { BetStatus, MatchStatus } from 'src/generated/prisma/client';
 import { EventMarketAnalysis } from './../../../../../shared/results/analysis';
 import { BetWithExternalMatch } from '../types/betWithExternal.types';
 

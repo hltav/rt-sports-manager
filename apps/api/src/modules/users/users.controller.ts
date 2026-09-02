@@ -22,7 +22,7 @@ import {
 import { Roles } from './../../libs/common/decorator/roles.decorator';
 import { Request } from './../../libs/common/interface/request.interface';
 import { UsersServiceProxy } from './proxies/user.cache.proxy.service';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { ZodValidationPipe } from './../../libs/utils/zodValidation.pipe';
 
 @Controller('users')

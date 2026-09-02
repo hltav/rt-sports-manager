@@ -1,4 +1,4 @@
-// import { Result } from '@prisma/client';
+// import { Result } from 'src/generated/prisma/client';
 // import {
 //   analyzeEquipeMarca,
 //   analyzeParOuImpar,

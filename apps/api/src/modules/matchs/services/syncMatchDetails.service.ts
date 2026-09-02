@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma } from 'src/generated/prisma/client';
 import { PrismaService } from '../../../libs/database';
 import { ApiSportsFixtureResponseItem } from '../dto/matchDetails.dto';
 import {

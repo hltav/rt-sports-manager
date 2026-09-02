@@ -22,7 +22,7 @@ import {
   ListFavoriteLeaguesQuery,
   ListFavoriteLeaguesQuerySchema,
 } from '../schemas/favoritesLeagues.schema';
-import { UserFavoriteLeague } from '@prisma/client';
+import { UserFavoriteLeague } from 'src/generated/prisma/client';
 
 @Controller('leagues/favorites')
 @UseGuards(JwtAuthGuard, RolesGuard)

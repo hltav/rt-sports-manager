@@ -4,7 +4,7 @@
 // import { UpdateMatchDTO } from '../dto';
 // import { ApiSportsFixtureResponseItem } from '../dto/matchDetails.dto';
 // import { mapStrStatusToMatchStatus } from './../../../shared/thesportsdb-api/helpers/mapStatusToEvent.helper';
-// import { MatchStatus } from '@prisma/client';
+// import { MatchStatus } from 'src/generated/prisma/client';
 // import { PrismaService } from './../../../libs/database/prisma/prisma.service';
 
 // @Injectable()
@@ -209,7 +209,7 @@ import { UpdateMatchService } from './updateMatchs.service';
 import { UpdateMatchDTO } from '../dto';
 import { ApiSportsFixtureResponseItem } from '../dto/matchDetails.dto';
 import { mapStrStatusToMatchStatus } from '../../../shared/thesportsdb-api/helpers/mapStatusToEvent.helper';
-import { MatchStatus } from '@prisma/client';
+import { MatchStatus } from 'src/generated/prisma/client';
 import { PrismaService } from '../../../libs/database/prisma/prisma.service';
 import { QueueService } from '../../../libs/services/queue/queue.service';
 

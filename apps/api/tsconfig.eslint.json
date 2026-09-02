@@ -1,9 +1,14 @@
 {
   "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true
+  },
   "include": [
     "src/**/*.ts",
     "src/**/*.js",
     "test/**/*.ts",
+    "test/**/*.js",
+    "scripts/**/*.ts",
     "**/*.spec.ts",
     "**/*.test.ts",
     "vitest.config.ts",
@@ -11,5 +16,5 @@
     "ecosystem.config.js",
     "prisma.config.ts"
   ],
-  "exclude": ["node_modules", "dist", "scripts"]
+  "exclude": ["node_modules", "dist", "src/generated"]
 }

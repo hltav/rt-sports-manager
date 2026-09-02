@@ -1,4 +1,4 @@
-import { StatPeriod } from '@prisma/client';
+import { StatPeriod } from 'src/generated/prisma/client';
 import { mapStrToStatPeriod } from '../helpers/mapStrToStatPeriod.helper';
 import { mapApiSportsEventType } from '../helpers/mapStrToEventType.helper';
 import { z } from 'zod';

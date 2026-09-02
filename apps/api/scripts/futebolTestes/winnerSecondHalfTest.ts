@@ -1,4 +1,4 @@
-// import { Result } from '@prisma/client';
+// import { Result } from 'src/generated/prisma/client';
 // import { analyzeVencedor2oTempo } from '../../shared/thesportsdb-api/services/analysis/futebol/winnerSecondHalf.analysis';
 // import { EventStatus } from './../../shared/thesportsdb-api/enums/eventStatus.enum';
 

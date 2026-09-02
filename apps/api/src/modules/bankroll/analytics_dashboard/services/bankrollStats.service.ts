@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService, Decimal } from './../../../../libs/database';
-import { BetResult } from '@prisma/client';
+import { BetResult } from 'src/generated/prisma/client';
 import { BankrollStatsDTO } from '../dto/analytics_dashboard.dto';
 
 export type EventStreakItem = {

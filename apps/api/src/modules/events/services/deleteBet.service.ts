@@ -3,7 +3,7 @@ import {
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
-import { BetResult, BetStatus } from '@prisma/client';
+import { BetResult, BetStatus } from 'src/generated/prisma/client';
 import { PrismaService, Decimal } from './../../../libs/database';
 import { UpdateBankrollService } from './../../../modules/bankroll/core/services/update-bankroll.service';
 import { BetWithLegs } from './createBet.service';

@@ -3,7 +3,7 @@ import { GetUserDTO } from './../../../libs';
 import { PrismaService } from './../../../libs/database';
 import { UserWithClientData } from './../../../libs';
 import { EncryptionService } from './../../../libs/EncryptedData/services/encryptedData.service';
-import { Prisma, Role } from '@prisma/client';
+import { Prisma, Role } from 'src/generated/prisma/client';
 import { AuthContext } from '../proxies/serviceProxies';
 
 const authAccessUserSelect = {

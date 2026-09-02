@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Result } from '@prisma/client';
+import { Result } from 'src/generated/prisma/client';
 import { decimalSchema } from '../../../libs/common/dto/decimalSchema.interface';
 import { SafeInfer } from '../../../types/zod';
 
