@@ -50,7 +50,7 @@ jobs:
               --repo "$REPOSITORY" \
               --state open \
               --base master \
-              --head "${REPOSITORY_OWNER}:develop" \
+              --head develop \
               --json number,url \
               --jq '.[0].url // ""'
           )"
