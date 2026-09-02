@@ -42,22 +42,30 @@ import {
   type BankrollEditDraft,
   type BankrollEditErrors,
 } from './bankrollEditing';
+import { removeDeletedBankroll } from './bankrollDeletion';
 
 export function BankrollsPage() {
   const [bankrolls, setBankrolls] = useState<Bankroll[]>([]);
   const [infoBankroll, setInfoBankroll] = useState<Bankroll | null>(null);
   const [editingBankroll, setEditingBankroll] = useState<Bankroll | null>(null);
+  const [deletingBankroll, setDeletingBankroll] = useState<Bankroll | null>(
+    null,
+  );
   const [editDraft, setEditDraft] = useState<BankrollEditDraft>({
     name: '',
     bookmaker: '',
   });
   const [editErrors, setEditErrors] = useState<BankrollEditErrors>({});
   const [editError, setEditError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isEditingSubmitting, setIsEditingSubmitting] = useState(false);
+  const [deletingBankrollId, setDeletingBankrollId] = useState<number | null>(
+    null,
+  );
 
   async function load() {
     const data = await listBankrolls();
@@ -81,6 +89,8 @@ export function BankrollsPage() {
 
   function openEditDialog(bankroll: Bankroll) {
     setInfoBankroll(null);
+    setDeletingBankroll(null);
+    setDeleteError(null);
     setEditingBankroll(bankroll);
     setEditDraft(getBankrollEditDraft(bankroll));
     setEditErrors({});
@@ -158,20 +168,48 @@ export function BankrollsPage() {
     }
   }
 
-  async function handleDelete(bankroll: Bankroll) {
-    if (!window.confirm(`Excluir a banca "${bankroll.name}"?`)) return;
-    setIsSubmitting(true);
+  function openDeleteDialog(bankroll: Bankroll) {
+    if (deletingBankrollId !== null) return;
+    setInfoBankroll(null);
+    setEditingBankroll(null);
+    setDeletingBankroll(bankroll);
+    setDeleteError(null);
+    setError(null);
+    setMessage(null);
+  }
+
+  function closeDeleteDialog() {
+    if (deletingBankrollId !== null) return;
+    setDeletingBankroll(null);
+    setDeleteError(null);
+  }
+
+  async function handleDeleteConfirm() {
+    if (!deletingBankroll || deletingBankrollId !== null) return;
+
+    const bankrollId = deletingBankroll.id;
+    setDeletingBankrollId(bankrollId);
+    setDeleteError(null);
     setError(null);
     setMessage(null);
 
     try {
-      await deleteBankroll(bankroll.id);
+      await deleteBankroll(bankrollId);
+      setBankrolls((current) => removeDeletedBankroll(current, bankrollId));
+      setInfoBankroll((current) =>
+        current?.id === bankrollId ? null : current,
+      );
+      setEditingBankroll((current) =>
+        current?.id === bankrollId ? null : current,
+      );
+      setDeletingBankroll(null);
       setMessage('Banca excluida.');
-      await load();
     } catch (err) {
-      setError(getApiErrorMessage(err));
+      const apiErrorMessage = getApiErrorMessage(err);
+      setDeleteError(apiErrorMessage);
+      setError(apiErrorMessage);
     } finally {
-      setIsSubmitting(false);
+      setDeletingBankrollId(null);
     }
   }
 
@@ -302,8 +340,8 @@ export function BankrollsPage() {
                       </IconButton>
                       <IconButton
                         aria-label="Excluir banca"
-                        onClick={() => handleDelete(bankroll)}
-                        disabled={isSubmitting}
+                        onClick={() => openDeleteDialog(bankroll)}
+                        disabled={deletingBankrollId !== null}
                       >
                         <DeleteOutlineIcon />
                       </IconButton>
@@ -466,6 +504,49 @@ export function BankrollsPage() {
             </Button>
           </DialogActions>
         </Box>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(deletingBankroll)}
+        onClose={closeDeleteDialog}
+        fullWidth
+        maxWidth="xs"
+      >
+        <DialogTitle>Excluir banca</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} sx={{ pt: 1 }}>
+            {deleteError ? <Alert severity="error">{deleteError}</Alert> : null}
+            <Typography>
+              Tem certeza que deseja excluir a banca{' '}
+              <Box component="span" fontWeight={900}>
+                {deletingBankroll?.name}
+              </Box>
+              ?
+            </Typography>
+            <Typography color="text.secondary" fontSize={14}>
+              Esta acao remove a banca da sua lista apos confirmacao da API.
+            </Typography>
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button
+            type="button"
+            color="inherit"
+            onClick={closeDeleteDialog}
+            disabled={deletingBankrollId !== null}
+          >
+            Cancelar
+          </Button>
+          <Button
+            type="button"
+            color="error"
+            variant="contained"
+            onClick={handleDeleteConfirm}
+            disabled={deletingBankrollId !== null}
+          >
+            {deletingBankrollId !== null ? 'Excluindo...' : 'Excluir banca'}
+          </Button>
+        </DialogActions>
       </Dialog>
     </Stack>
   );
