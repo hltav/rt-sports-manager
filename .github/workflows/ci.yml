@@ -73,7 +73,7 @@ jobs:
         run: npm run api:prisma:generate
 
       - name: Typecheck API
-        run: npm exec --workspace apps/api -- tsc --project tsconfig.build.json --noEmit --incremental false
+        run: npm run api:typecheck
 
       - name: Run API unit tests
         env:

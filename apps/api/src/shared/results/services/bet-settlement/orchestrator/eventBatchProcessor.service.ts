@@ -5,7 +5,7 @@ import {
   createStats,
   SettlementStats,
 } from './../../../../../shared/results/interfaces/betSettleOrch.interface';
-import { MatchStatus } from '@prisma/client';
+import { MatchStatus } from 'src/generated/prisma/client';
 import { CancelledHandlerService } from './cancelledHandler.service';
 import { ExternalMatchSyncService } from './externalMatchSync.service';
 import { SingleBetService } from './singleBetProcessor.service';

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MatchStatus } from '@prisma/client';
+import { MatchStatus } from 'src/generated/prisma/client';
 
 export const FusedMatchDataSchema = z.object({
   // --- Identificadores de API ---

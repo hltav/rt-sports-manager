@@ -13,7 +13,7 @@ import {
   AdminQueueName,
   AdminQueueService,
 } from '../services/adminQueue.service';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { JwtAuthGuard, RolesGuard, Roles } from './../../../libs';
 import { ADMIN_QUEUES, ADMIN_JOB_STATUS } from '../utils/adminQueue.types';
 

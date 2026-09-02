@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { SafeInfer } from './../../../types/zod';
 
 export const ChangeUserRoleSchema = z

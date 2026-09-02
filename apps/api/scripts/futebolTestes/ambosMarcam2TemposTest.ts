@@ -1,6 +1,5 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-import { MatchStatus, Result } from '@prisma/client';
-import { analyzeAmbasMarcamEmAmbosTempos } from '../../shared/results/analysis';
+import { MatchStatus, Result } from 'src/generated/prisma/client';
+import { analyzeAmbasMarcamEmAmbosTempos } from '../../src/shared/results/analysis';
 
 type Expected = {
   result: Result;

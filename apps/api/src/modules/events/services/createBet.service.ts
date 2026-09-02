@@ -3,7 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { BetLeg, Bets, Prisma } from '@prisma/client';
+import { BetLeg, Bets, Prisma } from 'src/generated/prisma/client';
 import { PrismaService, Decimal } from './../../../libs/database';
 import { UpdateBankrollService } from './../../../modules/bankroll/core/services/update-bankroll.service';
 import {

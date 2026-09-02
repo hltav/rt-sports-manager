@@ -9,7 +9,7 @@ Fluxo obrigatorio:
 ```text
 feature/fix/chore -> Pull Request -> develop
 develop -> validacao integrada
-develop -> Pull Request -> master
+develop -> Pull Request automatico -> revisao humana -> master
 master -> release controlada
 ```
 
@@ -68,11 +68,16 @@ configurado.
 ## Release
 
 1. Confirmar `develop` estavel.
-2. Abrir PR com origem `develop` e destino `master`.
+2. Aguardar o PR automatico com origem `develop` e destino `master`.
 3. Executar CI completo.
 4. Fazer revisao manual.
 5. Fazer merge em `master`.
 6. Executar processo de release/deploy separadamente.
+
+O workflow `Open release PR` cria esse PR automaticamente quando `develop`
+recebe commits que ainda nao estao em `master`. Se `develop` e `master` ja
+estiverem alinhadas, ou se ja existir um PR aberto `develop -> master`, o
+workflow termina com sucesso sem criar outro PR.
 
 ## Proibicoes
 
@@ -126,6 +131,10 @@ O workflow `Release flow guard` valida PRs destinados a `master` e aceita soment
 `develop` e `master` procurando o Pull Request associado ao commit. Este job
 detecta uma violacao apos o push. Ele nao consegue impedir o push sem branch
 protection server-side.
+
+A criacao automatica do PR de release nao substitui o `Release flow guard`, CI,
+branch protection nem code review. O merge para `master` continua manual e
+controlado, e a automacao nao fecha nem altera issues do Linear.
 
 O hook local `.husky/pre-push` bloqueia tentativas de atualizar
 `refs/heads/develop` e `refs/heads/master` diretamente. Ele examina o ref remoto

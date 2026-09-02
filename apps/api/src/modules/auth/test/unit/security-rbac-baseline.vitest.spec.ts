@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { ExecutionContext, ForbiddenException, Type } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { describe, expect, it, vi } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

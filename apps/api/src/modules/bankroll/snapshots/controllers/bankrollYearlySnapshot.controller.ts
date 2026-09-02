@@ -17,7 +17,7 @@ import { CreateYearlySnapshotDTO } from '../dto/yearlySnapshot.dto';
 import { FastifyRequest } from 'fastify';
 import { BankrollYearlySnapshotService } from '../services/bankrollYearlySnapshot.service';
 import { JwtAuthGuard, RolesGuard, Roles } from '../../../../libs';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 
 interface RequestWithUser extends FastifyRequest {
   user: {

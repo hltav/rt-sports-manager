@@ -17,7 +17,7 @@
 // import { CreateHourlySnapshotDTO } from '../dto/hourlySnapshot.dto';
 // import { BankrollHourlySnapshotService } from '../services/bankrollHourlySnapshot.service';
 // import { JwtAuthGuard, RolesGuard, Roles } from '../../../../libs';
-// import { Role } from '@prisma/client';
+// import { Role } from 'src/generated/prisma/client';
 
 // interface RequestWithUser extends FastifyRequest {
 //   user: {

@@ -3,7 +3,7 @@ import { UnauthorizedException } from '@nestjs/common';
 import { SignInVerifyService } from '../../services/signInVerify.service';
 import { CryptoService } from './../../../../libs/crypto/services/crypto.service';
 import { UsersService } from './../../../../modules/users/users.service';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { EncryptionService } from '../../../../libs/EncryptedData/services/encryptedData.service';
 
 describe('SignInVerifyService - Integration', () => {

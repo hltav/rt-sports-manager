@@ -4,7 +4,7 @@ import {
   Bets,
   ExternalMatch,
   ExternalMatchDetails,
-} from '@prisma/client';
+} from 'src/generated/prisma/client';
 
 export type BetWithExternalMatch = Bets & {
   legs: Array<BetLeg & { externalMatch?: ExternalMatch | null }>;

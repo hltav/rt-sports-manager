@@ -4,7 +4,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService, Decimal } from '../../../../libs/database';
-import { Prisma } from '@prisma/client';
+import { Prisma } from 'src/generated/prisma/client';
 import {
   GetBankrollRecordDTO,
   CreateBankrollRecordDTO,

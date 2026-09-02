@@ -1,6 +1,6 @@
 import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
-import { Prisma } from '@prisma/client';
+import { Prisma } from 'src/generated/prisma/client';
 import { PrismaService, Decimal } from './../../../libs/database';
 import { BankrollYearlySnapshotService } from '../snapshots/services/bankrollYearlySnapshot.service';
 import { CreateYearlySnapshotDTO } from '../snapshots/dto/yearlySnapshot.dto';

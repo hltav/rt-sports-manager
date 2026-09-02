@@ -1,7 +1,7 @@
 import { Controller, Post, UseGuards } from '@nestjs/common';
 import { ResultSchedulerService } from '../services/resultScheduler.service';
 import { JwtAuthGuard, RolesGuard, Roles } from './../../../libs';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 
 @Controller('admin/results')
 @UseGuards(JwtAuthGuard, RolesGuard)

@@ -1,5 +1,5 @@
-import { Result } from '@prisma/client';
-import { analyzeIntervaloFinal } from './../../shared/results/analysis';
+import { Result } from 'src/generated/prisma/client';
+import { analyzeIntervaloFinal } from '../../src/shared/results/analysis';
 
 function run() {
   const tests = [

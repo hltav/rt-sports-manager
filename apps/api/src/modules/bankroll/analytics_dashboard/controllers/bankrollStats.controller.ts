@@ -9,7 +9,7 @@ import {
 import { FastifyRequest } from 'fastify';
 import { JwtAuthGuard, RolesGuard, Roles } from './../../../../libs';
 import { BankrollStatsService } from '../services/bankrollStats.service';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 
 interface RequestWithUser extends FastifyRequest {
   user: {

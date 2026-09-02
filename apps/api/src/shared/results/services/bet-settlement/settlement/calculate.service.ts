@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Bets, Result } from '@prisma/client';
+import { Bets, Result } from 'src/generated/prisma/client';
 import { Decimal } from './../../../../../libs/database';
 
 @Injectable()

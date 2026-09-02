@@ -5,7 +5,7 @@ import { GetUserDTO } from '../../../libs/common/dto/user';
 import { JwtPayload } from '../dto/jwt-payload.dto';
 import { EncryptionService } from '../../../libs/EncryptedData/services/encryptedData.service';
 import { AuthContext } from '../../../modules/users/proxies/serviceProxies/users-finders.proxy.service';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { assertUserCanAuthenticate } from './authenticatable-user.policy';
 
 @Injectable()

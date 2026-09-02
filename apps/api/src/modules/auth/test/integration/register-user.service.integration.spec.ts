@@ -5,7 +5,7 @@ import { CreateUserDTO } from './../../../../libs';
 import { CryptoService } from './../../../../libs/crypto/services/crypto.service';
 import { PrismaService } from './../../../../libs/database';
 import { EmailService } from './../../../../libs/services/mailer/mail.service';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { describe, beforeAll, it, expect, afterAll } from '@jest/globals';
 import { jest } from '@jest/globals';
 

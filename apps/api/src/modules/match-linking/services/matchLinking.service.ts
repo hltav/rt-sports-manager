@@ -1,6 +1,6 @@
 import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from './../../../libs/database';
-import { BetLeg, Bets } from '@prisma/client';
+import { BetLeg, Bets } from 'src/generated/prisma/client';
 import { SoccerService } from './../../../shared/api-sports/api/soccer/services/soccer.service';
 import { CreateMatchService } from '../../matchs/services/createMatchs.service';
 import { mapStrStatusToMatchStatus } from './../../../shared/thesportsdb-api/helpers/mapStatusToEvent.helper';

@@ -39,7 +39,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from './../../../libs/database';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { User } from './../../../libs/common/dto/user/user.schema';
 import { assertCanMutateAdministrativeLifecycle } from './admin-account-lifecycle.policy';
 

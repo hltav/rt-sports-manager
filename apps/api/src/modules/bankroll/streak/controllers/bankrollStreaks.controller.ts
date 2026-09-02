@@ -18,7 +18,7 @@ import {
   GetBankrollStreakDTO,
 } from '../dto/streak.dto';
 import { FastifyRequest } from 'fastify';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 
 interface RequestWithUser extends FastifyRequest {
   user: {

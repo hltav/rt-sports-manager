@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { BetResult } from '@prisma/client';
+import { BetResult } from 'src/generated/prisma/client';
 import { Decimal, PrismaService } from './../../../../libs/database';
 import { BankrollStatsService } from './bankrollStats.service';
 

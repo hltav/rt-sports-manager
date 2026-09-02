@@ -1,5 +1,5 @@
 import { GetUserDTO } from '../../../libs/common/dto/user';
-import { Prisma } from '@prisma/client';
+import { Prisma } from 'src/generated/prisma/client';
 
 type UserWithRelations = Prisma.UserGetPayload<{
   include: {

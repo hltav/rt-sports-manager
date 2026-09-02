@@ -1,4 +1,4 @@
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { z } from 'zod';
 import { SafeInfer } from '../../../../types/zod';
 

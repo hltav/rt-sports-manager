@@ -1,4 +1,4 @@
-// import { MatchStatus } from '@prisma/client';
+// import { MatchStatus } from 'src/generated/prisma/client';
 
 // export function mapStrStatusToMatchStatus(strStatus: string): MatchStatus {
 //   if (!strStatus) return MatchStatus.NOT_STARTED;
@@ -69,9 +69,11 @@
 //   return MatchStatus.LIVE;
 // }
 
-import { MatchStatus } from '@prisma/client';
+import { MatchStatus } from 'src/generated/prisma/client';
 
-export function mapStrStatusToMatchStatus(strStatus: string): MatchStatus {
+export function mapStrStatusToMatchStatus(
+  strStatus: string | null | undefined,
+): MatchStatus {
   if (!strStatus) return MatchStatus.NOT_STARTED;
 
   const s = strStatus.trim().toUpperCase();

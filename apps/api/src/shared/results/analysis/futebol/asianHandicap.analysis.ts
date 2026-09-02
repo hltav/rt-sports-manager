@@ -1,4 +1,4 @@
-import { MatchStatus, Result } from '@prisma/client';
+import { MatchStatus, Result } from 'src/generated/prisma/client';
 import { EventMarketAnalysis } from '../base.analysis';
 
 /**

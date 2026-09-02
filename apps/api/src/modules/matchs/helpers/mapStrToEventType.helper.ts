@@ -1,4 +1,4 @@
-// import { EventType } from '@prisma/client';
+// import { EventType } from 'src/generated/prisma/client';
 
 // export function mapStrToEventType(strType: string): EventType {
 //   if (!strType) return EventType.CARD; // fallback seguro
@@ -52,7 +52,7 @@
 //   return EventType.CARD;
 // }
 
-import { EventType } from '@prisma/client';
+import { EventType } from 'src/generated/prisma/client';
 
 export function mapApiSportsEventType(
   typeRaw: string,

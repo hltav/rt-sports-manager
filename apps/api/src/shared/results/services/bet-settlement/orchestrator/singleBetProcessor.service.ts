@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { BetWithExternalMatch } from '../types/betWithExternal.types';
-import { BetType, MatchStatus, Result } from '@prisma/client';
+import { BetType, MatchStatus, Result } from 'src/generated/prisma/client';
 import { EventLiveScoreDTO } from './../../../../../shared/thesportsdb-api/schemas/live/eventLiveScore.schema';
 import { BetSettlementService } from '../../betSettlement.service';
 import { ValidateEventService } from '../settlement/validateEvent.service';

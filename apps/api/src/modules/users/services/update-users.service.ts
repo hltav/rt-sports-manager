@@ -3,7 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma, Role } from '@prisma/client';
+import { Prisma, Role } from 'src/generated/prisma/client';
 import { GetUserDTO, UpdateUserDTO } from './../../../libs';
 import { PasswordService } from './../../../libs/crypto/services/password.service';
 import { PrismaService } from './../../../libs/database';

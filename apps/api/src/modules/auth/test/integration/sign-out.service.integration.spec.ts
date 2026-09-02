@@ -3,7 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import { SignOutService } from '../../services/signOut.service';
 import { UsersService } from './../../../../modules/users/users.service';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 
 describe('SignOutService - Unit', () => {
   let service: SignOutService;

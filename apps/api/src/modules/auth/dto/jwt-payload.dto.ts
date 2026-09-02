@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { SafeInfer } from './../../../types/zod';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 
 export const JwtPayloadSchema = z.object({
   sub: z.number(),

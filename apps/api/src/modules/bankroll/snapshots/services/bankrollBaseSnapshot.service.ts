@@ -1,4 +1,4 @@
-// import { Prisma } from '@prisma/client';
+// import { Prisma } from 'src/generated/prisma/client';
 // import { PrismaService } from '../../../../libs/database';
 
 // export abstract class BankrollBaseSnapshotService<TModel> {

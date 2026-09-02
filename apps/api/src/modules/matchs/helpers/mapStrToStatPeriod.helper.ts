@@ -1,4 +1,4 @@
-import { StatPeriod } from '@prisma/client';
+import { StatPeriod } from 'src/generated/prisma/client';
 
 export function mapStrToStatPeriod(strPeriod: string): StatPeriod {
   if (!strPeriod) return StatPeriod.FULL_TIME; // fallback seguro

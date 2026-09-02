@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { BetWithExternalMatch } from '../types/betWithExternal.types';
-import { Result } from '@prisma/client';
+import { Result } from 'src/generated/prisma/client';
 import { SettlementStats } from './../../../../../shared/results/interfaces/betSettleOrch.interface';
 
 @Injectable()

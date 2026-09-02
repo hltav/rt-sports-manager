@@ -1,7 +1,7 @@
 // import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals';
 // import { BadRequestException } from '@nestjs/common';
 // import { Test, TestingModule } from '@nestjs/testing';
-// import { EmailVerificationType } from '@prisma/client';
+// import { EmailVerificationType } from 'src/generated/prisma/client';
 // import { randomUUID } from 'crypto';
 // import { addMinutes } from 'date-fns';
 // import { PrismaService } from '../../../../libs/database';
