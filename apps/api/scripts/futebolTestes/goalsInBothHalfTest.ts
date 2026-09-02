@@ -1,5 +1,5 @@
-import { Result } from '@prisma/client';
-import { analyzeGolNosDoisTempos } from './../../shared/results/analysis';
+import { Result } from 'src/generated/prisma/client';
+import { analyzeGolNosDoisTempos } from '../../src/shared/results/analysis';
 
 function run() {
   const tests = [

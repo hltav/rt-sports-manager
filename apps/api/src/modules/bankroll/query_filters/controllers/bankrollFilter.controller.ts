@@ -7,7 +7,12 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { BetResult, BetStatus, OperationType, Role } from '@prisma/client';
+import {
+  BetResult,
+  BetStatus,
+  OperationType,
+  Role,
+} from 'src/generated/prisma/client';
 import { FastifyRequest } from 'fastify';
 import { BankrollFilterService } from '../services/bankrollFilter.service';
 import { JwtAuthGuard, RolesGuard, Roles } from 'src/libs';

@@ -8,7 +8,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { JwtAuthGuard, RolesGuard, Roles } from '../../../libs';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { Request } from '../../../libs/common/interface/request.interface';
 import { AdminJobRunnerService } from '../services/adminJobs.service';
 

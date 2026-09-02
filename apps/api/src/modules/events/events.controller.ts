@@ -17,7 +17,7 @@ import { EventsService } from './events.service';
 import { JwtAuthGuard, Roles, RolesGuard } from './../../libs/common';
 import { CreateBetDTO, UpdateBetDTO } from './dto/create-event.dto';
 import { AuthenticatedRequest } from '../auth/dto/auth.schema';
-import { BetResult, BetStatus, Role } from '@prisma/client';
+import { BetResult, BetStatus, Role } from 'src/generated/prisma/client';
 import { BetWithLegs } from './services/createBet.service';
 
 @Controller('bets')

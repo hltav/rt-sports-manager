@@ -1,5 +1,5 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { MatchStatus, Prisma } from '@prisma/client';
+import { MatchStatus, Prisma } from 'src/generated/prisma/client';
 import { PrismaService } from '../../../libs/database';
 import { GetMatchDTO } from '../dto';
 

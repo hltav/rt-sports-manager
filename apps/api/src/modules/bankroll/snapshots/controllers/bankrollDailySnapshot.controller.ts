@@ -17,7 +17,7 @@ import { FastifyRequest } from 'fastify';
 import { CreateDailySnapshotDTO } from '../dto/dailySnapshot.dto';
 import { BankrollDailySnapshotService } from '../services/bankrollDailySnapshot.service';
 import { JwtAuthGuard, RolesGuard, Roles } from '../../../../libs';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 
 interface RequestWithUser extends FastifyRequest {
   user: {

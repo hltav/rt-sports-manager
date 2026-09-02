@@ -48,7 +48,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { Request } from './../../../libs/common/interface/request.interface';
 import { ROLES_METADATA_KEY } from '../decorator/roles.decorator';
 import { roleHierarchy } from './../../../libs/utils/roleHierarchy';

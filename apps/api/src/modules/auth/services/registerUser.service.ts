@@ -1,5 +1,5 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { PrismaService } from '../../../libs/database/prisma';
 import { CreateUserDTO, GetUserDTO } from '../../../libs/common/dto/user';
 import { CryptoService } from '../../../libs/crypto/services/crypto.service';

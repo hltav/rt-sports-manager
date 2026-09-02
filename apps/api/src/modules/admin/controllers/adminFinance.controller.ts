@@ -1,5 +1,5 @@
 import { UseGuards, Controller, Post, Param, Body } from '@nestjs/common';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { JwtAuthGuard, RolesGuard, Roles } from './../../../libs';
 import { AdminFinanceService } from '../services/adminFinance.service';
 import { AdjustBalanceDto } from '../schemas/finance.schema';

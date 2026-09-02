@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { LeagueSource, UserFavoriteLeague } from '@prisma/client';
+import { LeagueSource, UserFavoriteLeague } from 'src/generated/prisma/client';
 import { PrismaService } from './../../../../libs/database';
 import {
   CreateFavoriteLeagueDto,

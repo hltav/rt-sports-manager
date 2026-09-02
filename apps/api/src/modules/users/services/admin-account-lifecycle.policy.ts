@@ -1,5 +1,5 @@
 import { ForbiddenException } from '@nestjs/common';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 
 export type AdminLifecycleAction = 'activeState' | 'delete' | 'role';
 

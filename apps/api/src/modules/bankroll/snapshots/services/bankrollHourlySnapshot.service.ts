@@ -4,7 +4,7 @@
 //   CreateHourlySnapshotDTO,
 //   GetHourlySnapshotDTO,
 // } from '../dto/hourlySnapshot.dto';
-// import { Prisma } from '@prisma/client';
+// import { Prisma } from 'src/generated/prisma/client';
 // import {
 //   DecimalLike,
 //   PreviousHistoryData,
@@ -407,7 +407,7 @@ import {
   CreateHourlySnapshotDTO,
   GetHourlySnapshotDTO,
 } from '../dto/hourlySnapshot.dto';
-import { Prisma } from '@prisma/client';
+import { Prisma } from 'src/generated/prisma/client';
 import {
   DecimalLike,
   PreviousHistoryData,

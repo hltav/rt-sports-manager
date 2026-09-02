@@ -1,7 +1,7 @@
 import z from 'zod';
 import { decimalSchema } from './../../../../libs/common/dto/decimalSchema.interface';
 import { SafeInfer } from './../../../../types/zod';
-import { Prisma } from '@prisma/client';
+import { Prisma } from 'src/generated/prisma/client';
 
 export const CreateBankrollRecordSchema = z.object({
   bankrollId: z.number().int().positive(),

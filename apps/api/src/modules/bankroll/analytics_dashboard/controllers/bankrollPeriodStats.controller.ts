@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { JwtAuthGuard, RolesGuard, Roles } from './../../../../libs';
 import { BankrollPeriodStatsService } from '../services/bankrollPeriodStates.service';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 
 @Controller('period')
 @UseGuards(JwtAuthGuard, RolesGuard)

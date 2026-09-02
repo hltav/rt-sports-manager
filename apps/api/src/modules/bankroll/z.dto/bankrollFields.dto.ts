@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Prisma } from '@prisma/client';
+import { Prisma } from 'src/generated/prisma/client';
 import { decimalSchema } from './../../../libs/common/dto/decimalSchema.interface';
 
 export const BankrollUpdateFieldsSchema = z.object({

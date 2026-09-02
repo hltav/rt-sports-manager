@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { ExternalMatch } from '@prisma/client';
+import { ExternalMatch } from 'src/generated/prisma/client';
 import { SoccerService } from '../../../api-sports/api/soccer/services/soccer.service';
 import { TheSportsDbEventsService } from '../../../thesportsdb-api/services/events-thesportsdb.service';
 import { FusedMatchData } from '../schemas/fusedMatchData.schema';

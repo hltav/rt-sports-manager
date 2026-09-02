@@ -1,4 +1,4 @@
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { SensitiveField } from '../decorator/sensitive.decorator';
 import { CreateUserDTO } from '../dto/user/createUser.dto';
 

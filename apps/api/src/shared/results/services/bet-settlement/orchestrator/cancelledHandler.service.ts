@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { BetWithExternalMatch } from '../types/betWithExternal.types';
 import { PrismaService } from '../../../../../libs/database';
-import { BetResult, MatchStatus } from '@prisma/client';
+import { BetResult, MatchStatus } from 'src/generated/prisma/client';
 import { EventsService } from 'src/modules/events/events.service';
 
 @Injectable()

@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { BetResult, BetStatus, Prisma } from '@prisma/client';
+import { BetResult, BetStatus, Prisma } from 'src/generated/prisma/client';
 import { PrismaService } from './../../../libs/database';
 import { BetWithLegs } from './createBet.service';
 

@@ -1,5 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { BetLegStatus, BetResult, MatchStatus, Result } from '@prisma/client';
+import {
+  BetLegStatus,
+  BetResult,
+  MatchStatus,
+  Result,
+} from 'src/generated/prisma/client';
 import { EventsService } from './../../../modules';
 import { EventLiveScoreDTO } from './../../../shared/thesportsdb-api/schemas/live/eventLiveScore.schema';
 import {

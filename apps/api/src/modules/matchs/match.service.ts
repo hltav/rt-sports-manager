@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { MatchStatus } from '@prisma/client';
+import { MatchStatus } from 'src/generated/prisma/client';
 import { CreateMatchDTO, GetMatchDTO, UpdateMatchDTO } from './dto';
 import { SyncMatchSService } from './services/syncMatchs.service';
 import { FindMatchStatsService } from './services/findMatchStats.service';

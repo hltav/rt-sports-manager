@@ -12,7 +12,7 @@ import {
   Put,
   UsePipes,
 } from '@nestjs/common';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import {
   JwtAuthGuard,
   RolesGuard,

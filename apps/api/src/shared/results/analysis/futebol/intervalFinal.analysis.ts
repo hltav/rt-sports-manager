@@ -1,4 +1,4 @@
-import { MatchStatus, Result } from '@prisma/client';
+import { MatchStatus, Result } from 'src/generated/prisma/client';
 import { EventMarketAnalysis, voidResult } from '../base.analysis';
 
 // 📊 Intervalo/Final (HT/FT)

@@ -1,5 +1,5 @@
 import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
-import { MatchStatus, Result } from '@prisma/client';
+import { MatchStatus, Result } from 'src/generated/prisma/client';
 import { analyzeVencedorAntecipado } from './../../../../../shared/results/analysis';
 import { EventLiveScoreDTO } from './../../../../../shared/thesportsdb-api/schemas/live/eventLiveScore.schema';
 import { BetWithExternalMatchDetails } from '../types/betWithExternal.types';

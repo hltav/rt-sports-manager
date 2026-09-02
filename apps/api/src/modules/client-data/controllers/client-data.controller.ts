@@ -14,7 +14,7 @@
 // import { JwtAuthGuard, Roles, RolesGuard } from '../../../libs/common';
 // import { AuthenticatedRequest } from '../../auth/dto/auth.schema';
 // import { CreateClientDataDTO, UpdateClientDataDTO } from '../dto';
-// import { Role } from '@prisma/client';
+// import { Role } from 'src/generated/prisma/client';
 
 // @Controller('client-data')
 // @UseGuards(JwtAuthGuard, RolesGuard)
@@ -64,7 +64,7 @@ import { ClientDataService } from '../client-data.service';
 import { JwtAuthGuard, Roles, RolesGuard } from '../../../libs/common';
 import { AuthenticatedRequest } from '../../auth/dto/auth.schema';
 import { CreateClientDataDTO, UpdateClientDataDTO } from '../dto';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 
 @Controller('client-data')
 @UseGuards(JwtAuthGuard, RolesGuard)

@@ -8,7 +8,7 @@ import {
 } from '@nestjs/terminus';
 import { PrismaService } from './../../libs/database/prisma/prisma.service';
 import { Public } from './../../libs/common/decorator/public.decorator';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { JwtAuthGuard, RolesGuard, Roles } from './../../libs';
 
 @Controller('health')

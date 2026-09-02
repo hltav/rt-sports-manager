@@ -1,3 +1,4 @@
-import { Decimal } from '@prisma/client/runtime/library';
+import { Prisma } from 'src/generated/prisma/client';
 
-export { Decimal };
+export const Decimal = Prisma.Decimal;
+export type Decimal = Prisma.Decimal;

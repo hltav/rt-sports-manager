@@ -938,6 +938,5 @@
       "addWords": true,
       "scope": "workspace"
     }
-  },
-  "prisma.pinToPrisma6": true
+  }
 }

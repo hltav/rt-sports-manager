@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 import { AddressSchema } from '../../../../modules/client-data/dto/address.schema';
 import { SafeInfer } from '../../../../types/zod';
 

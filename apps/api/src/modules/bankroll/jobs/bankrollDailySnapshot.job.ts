@@ -3,7 +3,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { Decimal, PrismaService } from './../../../libs/database';
 import { BankrollDailySnapshotService } from '../snapshots/services/bankrollDailySnapshot.service';
 import { BankrollHistoryDTO } from '../z.dto/history/bankrollHistory.dto';
-import { Prisma } from '@prisma/client';
+import { Prisma } from 'src/generated/prisma/client';
 import { DateTime } from 'luxon';
 import { CreateDailySnapshotDTO } from '../snapshots/dto/dailySnapshot.dto';
 import {

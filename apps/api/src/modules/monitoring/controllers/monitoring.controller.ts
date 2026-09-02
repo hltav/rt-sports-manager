@@ -3,7 +3,7 @@ import { MetricsService } from '../services/metrics.service';
 import { Roles } from './../../../libs/common/decorator/roles.decorator';
 import { PerformanceService } from '../services/performance.service';
 import { JwtAuthGuard, RolesGuard } from './../../../libs';
-import { Role } from '@prisma/client';
+import { Role } from 'src/generated/prisma/client';
 
 @Controller('monitoring')
 @UseGuards(JwtAuthGuard, RolesGuard)

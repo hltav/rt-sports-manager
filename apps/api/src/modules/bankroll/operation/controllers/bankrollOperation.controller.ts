@@ -14,7 +14,7 @@ import {
 } from '@nestjs/common';
 import { FastifyRequest } from 'fastify';
 import { BankrollOperationService } from '../services/bankrollOperation.service';
-import { OperationType, Role } from '@prisma/client';
+import { OperationType, Role } from 'src/generated/prisma/client';
 import { JwtAuthGuard, RolesGuard, Roles } from '../../../../libs';
 import { CreateOperationDTO } from '../dto/operation.dto';
 

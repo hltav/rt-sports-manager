@@ -1,5 +1,5 @@
 // import { Injectable, Logger } from '@nestjs/common';
-// import { Result, Prisma } from '@prisma/client'; // Importar Prisma para capturar erros
+// import { Result, Prisma } from 'src/generated/prisma/client'; // Importar Prisma para capturar erros
 // import { BetWithExternalMatch } from '../types/betWithExternal.types';
 // import { PrismaService } from '../../../../../libs/database';
 // import {
@@ -120,7 +120,7 @@
 //   }
 // }
 import { Injectable, Logger, Inject, forwardRef } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma } from 'src/generated/prisma/client';
 import { BetWithExternalMatch } from '../types/betWithExternal.types';
 import { PrismaService } from '../../../../../libs/database';
 import {
