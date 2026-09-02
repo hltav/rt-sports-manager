@@ -3,9 +3,10 @@ import {
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
-import { Bets } from '@prisma/client';
+import { BetResult, BetStatus } from '@prisma/client';
 import { PrismaService, Decimal } from './../../../libs/database';
 import { UpdateBankrollService } from './../../../modules/bankroll/core/services/update-bankroll.service';
+import { BetWithLegs } from './createBet.service';
 
 @Injectable()
 export class DeleteBetService {
@@ -16,45 +17,41 @@ export class DeleteBetService {
 
   async deleteBet(
     betId: number,
-  ): Promise<{ message: string; deletedBet: Bets }> {
+  ): Promise<{ message: string; deletedBet: BetWithLegs }> {
     return this.prisma.$transaction(async (tx) => {
       const existingBet = await tx.bets.findUnique({
         where: { id: betId },
+        include: { legs: true },
       });
 
       if (!existingBet) {
         throw new NotFoundException(`Bet with ID ${betId} not found`);
       }
 
-      if (existingBet.result !== 'pending') {
+      if (existingBet.status !== BetStatus.OPEN) {
         throw new BadRequestException(
           'Cannot delete a settled bet. Please void it instead.',
         );
       }
 
-      const stake = new Decimal(existingBet.stake.toString());
-
-      // 1️⃣ Estornar a banca
       await this.updateBankrollService.updateBankrollByEvent(
         {
           bankrollId: existingBet.bankrollId,
           type: 'BET_VOID',
-          amount: stake,
-          stake,
-          odd: existingBet.odd,
-          potentialReturn: new Decimal(
-            existingBet.potentialReturn?.toString() ?? 0,
-          ),
+          amount: existingBet.stake.mul(existingBet.unitValue),
+          stake: existingBet.stake,
+          odd: existingBet.totalOdds,
+          potentialReturn: existingBet.potentialReturn,
           betId: existingBet.id,
-          eventName: existingBet.eventDescription,
-          description: `Aposta deletada (pendente): ${existingBet.eventDescription} - ${existingBet.selection}`,
+          eventName: `Ticket ${existingBet.id}`,
+          description: `Aposta deletada (aberta): ticket ${existingBet.id}`,
         },
         tx,
       );
 
-      // 2️⃣ Deletar aposta
       const deletedBet = await tx.bets.delete({
         where: { id: betId },
+        include: { legs: true },
       });
 
       return {
@@ -63,12 +60,6 @@ export class DeleteBetService {
       };
     });
   }
-
-  /**
-   * Deleta apostas uma a uma.
-   * Cada aposta é processada em sua própria transação.
-   * Uma falha não afeta as demais exclusões.
-   */
 
   async deleteBets(betIds: number[]): Promise<{
     message: string;
@@ -97,24 +88,24 @@ export class DeleteBetService {
     };
   }
 
-  async voidBet(betId: number, reason?: string): Promise<Bets> {
+  async voidBet(betId: number, reason?: string): Promise<BetWithLegs> {
     return this.prisma.$transaction(async (tx) => {
       const existingBet = await tx.bets.findUnique({
         where: { id: betId },
+        include: { legs: true },
       });
 
       if (!existingBet) {
         throw new NotFoundException(`Bet with ID ${betId} not found`);
       }
 
-      const stake = new Decimal(existingBet.stake.toString());
-
       const voidedBet = await tx.bets.update({
         where: { id: betId },
         data: {
-          result: 'void',
+          status: BetStatus.SETTLED,
+          result: BetResult.VOID,
           isWin: null,
-          actualReturn: new Decimal(0),
+          actualReturn: existingBet.stake.mul(existingBet.unitValue),
           profit: new Decimal(0),
           roi: new Decimal(0),
           settledAt: new Date(),
@@ -122,23 +113,22 @@ export class DeleteBetService {
             ? `${existingBet.notes ? existingBet.notes + ' | ' : ''}VOID: ${reason}`
             : existingBet.notes,
         },
+        include: { legs: true },
       });
 
       await this.updateBankrollService.updateBankrollByEvent(
         {
           bankrollId: existingBet.bankrollId,
           type: 'BET_VOID',
-          amount: stake,
-          stake,
-          odd: existingBet.odd,
-          potentialReturn: new Decimal(
-            existingBet.potentialReturn?.toString() ?? 0,
-          ),
+          amount: existingBet.stake.mul(existingBet.unitValue),
+          stake: existingBet.stake,
+          odd: existingBet.totalOdds,
+          potentialReturn: existingBet.potentialReturn,
           betId: existingBet.id,
-          eventName: existingBet.eventDescription,
+          eventName: `Ticket ${existingBet.id}`,
           description: reason
-            ? `Aposta anulada: ${existingBet.eventDescription} - Motivo: ${reason}`
-            : `Aposta anulada: ${existingBet.eventDescription}`,
+            ? `Aposta anulada: ticket ${existingBet.id} - Motivo: ${reason}`
+            : `Aposta anulada: ticket ${existingBet.id}`,
         },
         tx,
       );

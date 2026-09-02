@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import { decimalSchema } from './../../../libs/common/dto/decimalSchema.interface';
-import { OperationType, Result, MatchStatus, AlertType } from '@prisma/client';
+import {
+  AlertType,
+  BetResult,
+  BetStatus,
+  MatchStatus,
+  OperationType,
+} from '@prisma/client';
 
 // HELPERS
 export const optionalDecimalSchema = decimalSchema.optional().nullable();
@@ -10,6 +16,7 @@ export const optionalDateSchema = z.coerce.date().optional().nullable();
 
 // ENUMS
 export const OperationTypeEnum = z.nativeEnum(OperationType);
-export const ResultEnum = z.nativeEnum(Result);
+export const ResultEnum = z.nativeEnum(BetResult);
+export const BetStatusEnum = z.nativeEnum(BetStatus);
 export const EventStatusEnum = z.nativeEnum(MatchStatus);
 export const AlertTypeEnum = z.nativeEnum(AlertType);

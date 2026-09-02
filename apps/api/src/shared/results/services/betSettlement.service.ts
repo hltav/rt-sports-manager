@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Result, Bets, MatchStatus } from '@prisma/client';
+import { BetLegStatus, BetResult, MatchStatus, Result } from '@prisma/client';
 import { EventsService } from './../../../modules';
 import { EventLiveScoreDTO } from './../../../shared/thesportsdb-api/schemas/live/eventLiveScore.schema';
 import {
@@ -27,6 +27,7 @@ import {
 } from '../analysis';
 import { CalculateARService } from './bet-settlement/settlement/calculate.service';
 import { CanFinalizeBetService } from './bet-settlement/settlement/canFinalize.service';
+import { BetWithExternalMatch } from './bet-settlement/types/betWithExternal.types';
 
 @Injectable()
 export class BetSettlementService {
@@ -39,7 +40,7 @@ export class BetSettlementService {
   ) {}
 
   async settleBet(
-    bet: Bets,
+    bet: BetWithExternalMatch,
     eventData: EventLiveScoreDTO,
     analysis: EventMarketAnalysis,
   ): Promise<boolean> {
@@ -57,9 +58,30 @@ export class BetSettlementService {
     await this.eventsService.updateBet({
       id: bet.id,
       userId: bet.userId,
-      result: analysis.result,
+      result: this.toTicketResult(analysis.result),
       actualReturn,
       settledAt: new Date(),
+      legs: bet.legs.map((leg) => ({
+        externalMatchId: leg.externalMatchId,
+        apiSportsEventId: leg.apiSportsEventId,
+        tsdbEventId: leg.tsdbEventId,
+        sport: leg.sport,
+        league: leg.league,
+        eventDescription: leg.eventDescription,
+        eventDate: leg.eventDate,
+        homeTeam: leg.homeTeam,
+        awayTeam: leg.awayTeam,
+        homeTeamBadge: leg.homeTeamBadge,
+        awayTeamBadge: leg.awayTeamBadge,
+        leagueBadge: leg.leagueBadge,
+        market: leg.market,
+        marketCategory: leg.marketCategory,
+        marketSub: leg.marketSub,
+        selection: leg.selection,
+        odd: leg.odd,
+        status: this.toLegStatus(analysis.result),
+        settledAt: new Date(),
+      })),
     });
 
     this.logger.log(
@@ -314,5 +336,39 @@ export class BetSettlementService {
       `⚠️ Market not recognized: "${market}" | Selection: "${selection}" | Marking as void`,
     );
     return { result: Result.void, shouldUpdate: true };
+  }
+
+  private toTicketResult(result: Result): BetResult {
+    switch (result) {
+      case Result.win:
+        return BetResult.WON;
+      case Result.lose:
+        return BetResult.LOST;
+      case Result.void:
+      case Result.returned:
+      case Result.half_win:
+      case Result.half_lose:
+        return BetResult.VOID;
+      default:
+        return BetResult.VOID;
+    }
+  }
+
+  private toLegStatus(result: Result): BetLegStatus {
+    switch (result) {
+      case Result.win:
+        return BetLegStatus.WON;
+      case Result.lose:
+        return BetLegStatus.LOST;
+      case Result.half_win:
+        return BetLegStatus.HALF_WON;
+      case Result.half_lose:
+        return BetLegStatus.HALF_LOST;
+      case Result.void:
+      case Result.returned:
+        return BetLegStatus.VOID;
+      default:
+        return BetLegStatus.OPEN;
+    }
   }
 }

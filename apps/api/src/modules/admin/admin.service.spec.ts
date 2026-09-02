@@ -1,4 +1,4 @@
-import { PrismaService } from '../../libs/database/prisma';;
+import { PrismaService } from '../../libs/database/prisma';
 import { Test, TestingModule } from '@nestjs/testing';
 import { AdminService } from './admin.service';
 

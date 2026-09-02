@@ -7,10 +7,11 @@ export class MatchResolverService {
   constructor(private readonly prisma: PrismaService) {}
 
   async resolveOrCreateFromBet(data: CreateBetDTO) {
-    if (!data.apiSportsEventId) return null;
+    const leg = data.legs[0];
+    if (!leg?.apiSportsEventId) return null;
 
     const existing = await this.prisma.externalMatch.findUnique({
-      where: { apiSportsEventId: data.apiSportsEventId },
+      where: { apiSportsEventId: leg.apiSportsEventId },
     });
 
     if (existing) return existing;
@@ -18,14 +19,14 @@ export class MatchResolverService {
     // ⚠️ Criação mínima (SEM placar)
     return this.prisma.externalMatch.create({
       data: {
-        apiSportsEventId: data.apiSportsEventId,
-        tsdbEventId: data.apiSportsEventId,
+        apiSportsEventId: leg.apiSportsEventId,
+        tsdbEventId: leg.tsdbEventId ?? leg.apiSportsEventId,
         apiSource: 'api-sports',
-        sport: data.sport,
-        league: data.league,
-        homeTeam: data.homeTeam!,
-        awayTeam: data.awayTeam!,
-        eventDate: new Date(),
+        sport: leg.sport,
+        league: leg.league,
+        homeTeam: leg.homeTeam!,
+        awayTeam: leg.awayTeam!,
+        eventDate: leg.eventDate ?? new Date(),
         status: 'SCHEDULED',
       },
     });

@@ -7,7 +7,7 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { Result, MatchStatus, OperationType, Role } from '@prisma/client';
+import { BetResult, BetStatus, OperationType, Role } from '@prisma/client';
 import { FastifyRequest } from 'fastify';
 import { BankrollFilterService } from '../services/bankrollFilter.service';
 import { JwtAuthGuard, RolesGuard, Roles } from 'src/libs';
@@ -67,8 +67,8 @@ export class BankrollFilterController {
   @Get('events')
   async filterEvents(
     @Param('bankrollId', ParseIntPipe) bankrollId: number,
-    @Query('result') result: Result | undefined,
-    @Query('status') status: MatchStatus | undefined,
+    @Query('result') result: BetResult | undefined,
+    @Query('status') status: BetStatus | undefined,
     @Query('modality') modality: string | undefined,
     @Query('market') market: string | undefined,
     @Query('startDate') startDate: string | undefined,

@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PredictionsController } from './predictions.controller';
-import { PrismaService } from './../../libs/database/prisma';;
+import { PrismaService } from './../../libs/database/prisma';
 import { PredictionsService } from './predictions.service';
 
 describe('PredictionsController', () => {

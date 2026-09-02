@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { BetWithExternalMatch } from '../types/betWithExternal.types';
 import { PrismaService } from '../../../../../libs/database';
-import { MatchStatus, Result } from '@prisma/client';
+import { BetResult, MatchStatus } from '@prisma/client';
 import { EventsService } from 'src/modules/events/events.service';
 
 @Injectable()
@@ -21,15 +21,16 @@ export class CancelledHandlerService {
     await this.eventsService.updateBet({
       id: bet.id,
       userId: bet.userId,
-      result: Result.returned,
+      result: BetResult.VOID,
       actualReturn: bet.stake,
       settledAt: new Date(),
     });
 
     // Atualiza o status no banco se existir externalMatchId
-    if (bet.externalMatchId) {
+    const primaryLeg = bet.legs[0];
+    if (primaryLeg?.externalMatchId) {
       await this.prisma.externalMatch.update({
-        where: { id: bet.externalMatchId },
+        where: { id: primaryLeg.externalMatchId },
         data: {
           status:
             eventStatus === MatchStatus.POSTPONED
@@ -39,7 +40,7 @@ export class CancelledHandlerService {
       });
 
       this.logger.debug(
-        `✅ Updated externalMatch ${bet.externalMatchId} (TSDB: ${tsdbEventId}) → ${eventStatus}`,
+        `✅ Updated externalMatch ${primaryLeg.externalMatchId} (TSDB: ${tsdbEventId}) → ${eventStatus}`,
       );
     }
   }

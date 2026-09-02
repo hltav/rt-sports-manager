@@ -37,9 +37,10 @@ export class BankrollResponseMapper {
       unidValueAfter: money(h.unidValueAfter),
       bets: h.bets
         ? {
-            eventDescription: h.bets.eventDescription,
+            eventDescription:
+              h.bets.legs?.[0]?.eventDescription ?? `Ticket ${h.betId ?? h.id}`,
             stake: money(h.bets.stake),
-            odd: money(h.bets.odd),
+            odd: money(h.bets.totalOdds),
             potentialReturn: money(h.bets.potentialReturn),
             actualReturn: money(h.bets.actualReturn),
           }

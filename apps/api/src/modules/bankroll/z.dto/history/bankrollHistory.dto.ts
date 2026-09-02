@@ -25,11 +25,18 @@ export const BankrollHistorySchema = z.object({
 
   bets: z
     .object({
-      eventDescription: z.string(),
+      eventDescription: z.string().optional(),
       stake: decimalSchema,
-      odd: decimalSchema,
+      totalOdds: decimalSchema,
       potentialReturn: decimalSchema,
       actualReturn: optionalDecimalSchema,
+      legs: z
+        .array(
+          z.object({
+            eventDescription: z.string(),
+          }),
+        )
+        .optional(),
     })
     .optional()
     .nullable(),

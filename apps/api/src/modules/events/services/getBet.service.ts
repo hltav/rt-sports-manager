@@ -1,14 +1,16 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { BetResult, BetStatus, Prisma } from '@prisma/client';
 import { PrismaService } from './../../../libs/database';
-import { $Enums, Bets } from '@prisma/client';
+import { BetWithLegs } from './createBet.service';
 
 @Injectable()
 export class GetBetService {
   constructor(private prisma: PrismaService) {}
 
-  async getBetById(id: number): Promise<Bets> {
+  async getBetById(id: number): Promise<BetWithLegs> {
     const bet = await this.prisma.bets.findUnique({
       where: { id },
+      include: { legs: true },
     });
 
     if (!bet) {
@@ -18,16 +20,18 @@ export class GetBetService {
     return bet;
   }
 
-  async getBetsByUser(userId: number): Promise<Bets[]> {
+  async getBetsByUser(userId: number): Promise<BetWithLegs[]> {
     return await this.prisma.bets.findMany({
       where: { userId },
+      include: { legs: true },
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  async getBetsByBankroll(bankrollId: number): Promise<Bets[]> {
+  async getBetsByBankroll(bankrollId: number): Promise<BetWithLegs[]> {
     return await this.prisma.bets.findMany({
       where: { bankrollId },
+      include: { legs: true },
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -35,16 +39,28 @@ export class GetBetService {
   async getBetsWithFilters(filters: {
     userId?: number;
     bankrollId?: number;
-    result?: $Enums.Result;
+    status?: BetStatus;
+    result?: BetResult;
     sport?: string;
-  }): Promise<Bets[]> {
+  }): Promise<BetWithLegs[]> {
+    const where: Prisma.BetsWhereInput = {
+      userId: filters.userId,
+      bankrollId: filters.bankrollId,
+      status: filters.status,
+      result: filters.result,
+    };
+
+    if (filters.sport) {
+      where.legs = {
+        some: {
+          sport: filters.sport,
+        },
+      };
+    }
+
     return await this.prisma.bets.findMany({
-      where: {
-        userId: filters.userId,
-        bankrollId: filters.bankrollId,
-        result: filters.result,
-        sport: filters.sport,
-      },
+      where,
+      include: { legs: true },
       orderBy: { createdAt: 'desc' },
     });
   }

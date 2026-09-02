@@ -17,7 +17,8 @@ import { EventsService } from './events.service';
 import { JwtAuthGuard, Roles, RolesGuard } from './../../libs/common';
 import { CreateBetDTO, UpdateBetDTO } from './dto/create-event.dto';
 import { AuthenticatedRequest } from '../auth/dto/auth.schema';
-import { Bets, $Enums, Role } from '@prisma/client';
+import { BetResult, BetStatus, Role } from '@prisma/client';
+import { BetWithLegs } from './services/createBet.service';
 
 @Controller('bets')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -31,14 +32,16 @@ export class EventsController {
   async createBet(
     @Body() data: CreateBetDTO,
     @Req() req: AuthenticatedRequest,
-  ): Promise<Bets> {
+  ): Promise<BetWithLegs> {
     const userId = req.user.id;
     return this.eventsService.createBet(data, userId);
   }
 
   // ==================== READ ====================
   @Get()
-  async getBetsByUser(@Req() req: AuthenticatedRequest): Promise<Bets[]> {
+  async getBetsByUser(
+    @Req() req: AuthenticatedRequest,
+  ): Promise<BetWithLegs[]> {
     const userId = req.user.id;
     return this.eventsService.getBetsByUser(userId);
   }
@@ -48,14 +51,16 @@ export class EventsController {
     @Req() req: AuthenticatedRequest,
     @Query('bankrollId', new ParseIntPipe({ optional: true }))
     bankrollId?: number,
-    @Query('result') result?: $Enums.Result,
+    @Query('status') status?: BetStatus,
+    @Query('result') result?: BetResult,
     @Query('sport') sport?: string,
-  ): Promise<Bets[]> {
+  ): Promise<BetWithLegs[]> {
     const userId = req.user.id;
 
     return this.eventsService.getBetsWithFilters({
       userId,
       bankrollId,
+      status,
       result,
       sport,
     });
@@ -64,19 +69,21 @@ export class EventsController {
   @Get('bankroll/:bankrollId')
   async getBetsByBankroll(
     @Param('bankrollId', ParseIntPipe) bankrollId: number,
-  ): Promise<Bets[]> {
+  ): Promise<BetWithLegs[]> {
     return this.eventsService.getBetsByBankroll(bankrollId);
   }
 
   @Get(':id')
-  async getBetById(@Param('id', ParseIntPipe) id: number): Promise<Bets> {
+  async getBetById(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<BetWithLegs> {
     return this.eventsService.getBetById(id);
   }
 
   // ==================== UPDATE ====================
   @Patch()
   @UsePipes(new ValidationPipe({ transform: true }))
-  async updateBet(@Body() data: UpdateBetDTO): Promise<Bets> {
+  async updateBet(@Body() data: UpdateBetDTO): Promise<BetWithLegs> {
     return this.eventsService.updateBet(data);
   }
 
@@ -84,7 +91,7 @@ export class EventsController {
   @Delete(':id')
   async deleteBet(
     @Param('id', ParseIntPipe) id: number,
-  ): Promise<{ message: string; deletedBet: Bets }> {
+  ): Promise<{ message: string; deletedBet: BetWithLegs }> {
     return this.eventsService.deleteBet(id);
   }
 
@@ -102,7 +109,7 @@ export class EventsController {
   async voidBet(
     @Param('id', ParseIntPipe) id: number,
     @Body('reason') reason?: string,
-  ): Promise<Bets> {
+  ): Promise<BetWithLegs> {
     return this.eventsService.voidBet(id, reason);
   }
 }
