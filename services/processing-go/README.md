@@ -45,8 +45,14 @@ grpcurl -plaintext -d '{"clientName":"local"}' localhost:50051 rtsports.processi
 
 ## Compose
 
-Local Compose support is defined in:
+The canonical core Compose file is defined at the repository root:
 
 ```text
-../../infra/compose/processing-go.compose.yml
+../../compose.yml
+```
+
+Run the complete core with:
+
+```bash
+docker compose up --build
 ```

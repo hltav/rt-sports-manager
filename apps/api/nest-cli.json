@@ -8,7 +8,7 @@
     "assets": [
       {
         "include": "libs/services/mailer/templates/**/*.hbs",
-        "outDir": "dist/libs/services/mailer/templates",
+        "outDir": "dist",
         "watchAssets": true
       }
     ],

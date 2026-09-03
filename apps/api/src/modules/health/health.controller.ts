@@ -10,6 +10,7 @@ import { PrismaService } from './../../libs/database/prisma/prisma.service';
 import { Public } from './../../libs/common/decorator/public.decorator';
 import { Role } from 'src/generated/prisma/client';
 import { JwtAuthGuard, RolesGuard, Roles } from './../../libs';
+import { ProcessingService } from '../processing/processing.service';
 
 @Controller('health')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -21,6 +22,7 @@ export class HealthController {
     private memory: MemoryHealthIndicator,
     private disk: DiskHealthIndicator,
     private prismaService: PrismaService,
+    private processingService: ProcessingService,
   ) {}
 
   @Get()
@@ -67,6 +69,17 @@ export class HealthController {
   getReadiness() {
     return this.health.check([
       () => this.prismaHealth.pingCheck('database', this.prismaService),
+      async () => {
+        const processing = await this.processingService.check();
+
+        return {
+          processing: {
+            status: processing.status === 'SERVING' ? 'up' : 'down',
+            service: processing.service,
+            version: processing.version,
+          },
+        };
+      },
     ]);
   }
 }

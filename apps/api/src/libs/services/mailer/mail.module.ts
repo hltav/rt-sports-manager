@@ -3,6 +3,7 @@ import { MailerModule } from '@nestjs-modules/mailer';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EmailService } from './mail.service';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/adapters/handlebars.adapter';
+import { join } from 'node:path';
 
 @Module({
   imports: [
@@ -38,7 +39,7 @@ import { HandlebarsAdapter } from '@nestjs-modules/mailer/adapters/handlebars.ad
             from: `"${configService.get<string>('MAIL_FROM_NAME', 'RT Sports Manager')}" <${configService.get<string>('MAIL_FROM')}>`,
           },
           template: {
-            dir: process.cwd() + '/dist/libs/services/mailer/templates',
+            dir: join(__dirname, 'templates'),
             adapter: new HandlebarsAdapter(),
             options: {
               strict: true,
