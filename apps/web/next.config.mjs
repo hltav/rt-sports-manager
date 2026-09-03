@@ -71,6 +71,9 @@ export function buildContentSecurityPolicy({
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   devIndicators: false,
+  experimental: {
+    useTypeScriptCli: false,
+  },
   output: 'standalone',
   async headers() {
     return [

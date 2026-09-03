@@ -1,6 +1,18 @@
 # Compose
 
-Local Compose files for development-only service checks.
+The canonical core Compose file is now `compose.yml` at the repository root:
+
+```bash
+docker compose up --build
+```
+
+It starts independent containers for `api`, `web`, `web_admin` and
+`processing-go`. PostgreSQL and Redis/Valkey remain external and must be
+provided through environment variables. Use `.env.core.example` as the
+non-secret reference for the minimum local variables.
+
+Legacy per-area Compose files below remain as references for focused service
+checks, but the root `compose.yml` is the canonical RTS-63 core entrypoint.
 
 ## frontends
 

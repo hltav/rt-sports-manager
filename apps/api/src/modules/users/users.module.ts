@@ -19,6 +19,7 @@ import {
 } from './proxies/serviceProxies';
 import { EncryptedDataModule } from './../../libs/EncryptedData/services/encryptedData.module';
 import { PrismaModule } from './../../libs/database/prisma/prisma.module';
+import { CryptoModule } from './../../libs/crypto/crypto.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { PrismaModule } from './../../libs/database/prisma/prisma.module';
     ImageModule,
     ClientDataModule,
     EncryptedDataModule,
+    CryptoModule,
   ],
   providers: [
     UsersService,

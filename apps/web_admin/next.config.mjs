@@ -1,7 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   devIndicators: false,
-  output: "standalone",
+  experimental: {
+    useTypeScriptCli: false,
+  },
+  output: 'standalone',
 };
 
 export default nextConfig;
