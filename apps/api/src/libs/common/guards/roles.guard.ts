@@ -51,6 +51,7 @@ import { Reflector } from '@nestjs/core';
 import { Role } from 'src/generated/prisma/client';
 import { Request } from './../../../libs/common/interface/request.interface';
 import { ROLES_METADATA_KEY } from '../decorator/roles.decorator';
+import { IS_PUBLIC_KEY } from '../decorator/public.decorator';
 import { roleHierarchy } from './../../../libs/utils/roleHierarchy';
 
 @Injectable()
@@ -60,6 +61,15 @@ export class RolesGuard implements CanActivate {
   constructor(private reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+
+    if (isPublic) {
+      return true;
+    }
+
     const requiredRoles = this.reflector.getAllAndOverride<Role[]>(
       ROLES_METADATA_KEY,
       [context.getHandler(), context.getClass()],

@@ -1,0 +1,143 @@
+name: rt-sports-manager-core
+
+services:
+  processing-go:
+    image: rt-sports-processing-go:local
+    build:
+      context: .
+      dockerfile: services/processing-go/Dockerfile
+    environment:
+      PROCESSING_GO_GRPC_ADDR: ':50051'
+      PROCESSING_GO_VERSION: ${PROCESSING_GO_VERSION:-local}
+      PROCESSING_GO_RPC_TIMEOUT: ${PROCESSING_GO_RPC_TIMEOUT:-2s}
+      PROCESSING_GO_SHUTDOWN_TIMEOUT: ${PROCESSING_GO_SHUTDOWN_TIMEOUT:-5s}
+    expose:
+      - '50051'
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD-SHELL', 'nc -z 127.0.0.1 50051']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  api:
+    image: rt-sports-api:local
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      args:
+        DATABASE_URL: ${DATABASE_URL:-}
+    environment:
+      NODE_ENV: production
+      PORT: '3000'
+      DATABASE_URL: ${DATABASE_URL:-}
+      JWT_SECRET: ${JWT_SECRET:-}
+      PASSWORD_PEPPER: ${PASSWORD_PEPPER:-}
+      ENCRYPTION_MASTER_KEY: ${ENCRYPTION_MASTER_KEY:-}
+      SEARCH_KEY: ${SEARCH_KEY:-}
+      REDIS_HOST: ${REDIS_HOST:-__missing_redis_host__}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDIS_URL: ${REDIS_URL:-redis://${REDIS_HOST:-__missing_redis_host__}:${REDIS_PORT:-6379}}
+      REDIS_PUBLIC_URL: ${REDIS_PUBLIC_URL:-}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3001,http://localhost:3002}
+      PROCESSING_GO_GRPC_URL: processing-go:50051
+      PROCESSING_GO_GRPC_TIMEOUT_MS: ${PROCESSING_GO_GRPC_TIMEOUT_MS:-2000}
+      PROCESSING_GO_CLIENT_NAME: rt-sports-api
+      PROCESSING_GO_SHARED_SECRET: ${PROCESSING_GO_SHARED_SECRET:-}
+      THESPORTSDB_KEY: ${THESPORTSDB_KEY:-}
+      APISPORTS_API_KEY: ${APISPORTS_API_KEY:-}
+      SPORTRADAR_API_KEY: ${SPORTRADAR_API_KEY:-}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3001}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-465}
+      MAIL_SECURE: ${MAIL_SECURE:-true}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASS: ${MAIL_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-RT Sports Manager}
+      MAIL_SUPPORT: ${MAIL_SUPPORT:-}
+      MAIL_FINANCE: ${MAIL_FINANCE:-}
+      MAIL_ADMIN: ${MAIL_ADMIN:-}
+      MAIL_NO_REPLY: ${MAIL_NO_REPLY:-}
+    depends_on:
+      processing-go:
+        condition: service_healthy
+    ports:
+      - '${API_PORT:-3000}:3000'
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/health/liveness').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  web:
+    image: rt-sports-web:local
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${WEB_NEXT_PUBLIC_API_URL:-http://localhost:3000}
+    environment:
+      NODE_ENV: production
+      PORT: '3000'
+      HOSTNAME: 0.0.0.0
+      NEXT_PUBLIC_API_URL: ${WEB_NEXT_PUBLIC_API_URL:-http://localhost:3000}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - '${WEB_PORT:-3001}:3000'
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  web_admin:
+    image: rt-sports-web-admin:local
+    build:
+      context: .
+      dockerfile: apps/web_admin/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${WEB_ADMIN_NEXT_PUBLIC_API_URL:-http://localhost:3000}
+    environment:
+      NODE_ENV: production
+      PORT: '3000'
+      HOSTNAME: 0.0.0.0
+      NEXT_PUBLIC_API_URL: ${WEB_ADMIN_NEXT_PUBLIC_API_URL:-http://localhost:3000}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - '${WEB_ADMIN_PORT:-3002}:3000'
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/login').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
